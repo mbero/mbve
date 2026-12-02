@@ -26,10 +26,20 @@
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-json</artifactId>
     </dependency>
-    <!-- The video state of the server mode; the version comes from the Spring Boot parent. -->
+    <!-- The video state lives in PostgreSQL; Flyway creates and migrates the schema of mbve. -->
     <dependency>
-      <groupId>org.xerial</groupId>
-      <artifactId>sqlite-jdbc</artifactId>
+      <groupId>org.flywaydb</groupId>
+      <artifactId>flyway-core</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.flywaydb</groupId>
+      <artifactId>flyway-database-postgresql</artifactId>
+      <scope>runtime</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.postgresql</groupId>
+      <artifactId>postgresql</artifactId>
+      <scope>runtime</scope>
     </dependency>
     <!-- The Claude API client that writes the storyboards. -->
     <dependency>
@@ -49,22 +59,22 @@
         </exclusion>
       </exclusions>
     </dependency>
+    <!-- Store tests run against a real PostgreSQL in Docker; the versions come from the Spring Boot parent. -->
+    <dependency>
+      <groupId>org.testcontainers</groupId>
+      <artifactId>postgresql</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.testcontainers</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <scope>test</scope>
+    </dependency>
   </dependencies>
 
   <build>
     <finalName>mbve</finalName>
     <plugins>
-      <plugin>
-        <groupId>org.apache.maven.plugins</groupId>
-        <artifactId>maven-jar-plugin</artifactId>
-        <configuration>
-          <archive>
-            <manifestEntries>
-              <Enable-Native-Access>ALL-UNNAMED</Enable-Native-Access>
-            </manifestEntries>
-          </archive>
-        </configuration>
-      </plugin>
       <!-- Test coverage: the report lands in target/site/jacoco; verify fails below the minimum. -->
       <plugin>
         <groupId>org.jacoco</groupId>

@@ -21,7 +21,7 @@ flowchart LR
     Q --> E["🎬 mbve"]
     E -->|"note text only"| C["🤖 Claude API"]
     C -->|"storyboard JSON"| E
-    E -->|"checked storyboard"| S["💾 mbve.db"]
+    E -->|"checked storyboard"| S["🐘 PostgreSQL<br/>(schema mbve)"]
 ```
 
 A new video is made only when `video.revision` changes, never on every edit.
@@ -80,7 +80,8 @@ Every scene has its narration. The prompt allows only facts from the note. An in
 
 - JDK 25 and Maven 3.9+ (there is no Maven wrapper).
 - For real storyboards: an Anthropic API key (P2).
-- For the server mode: an ActiveMQ Artemis broker and a running mb2e (P2).
+- For the server mode: a PostgreSQL 18 database, an ActiveMQ Artemis broker and a running mb2e (P2).
+- For the tests: Docker. The store tests start a PostgreSQL container (Testcontainers).
 
 ## Build
 
@@ -89,6 +90,13 @@ mvn -q clean verify
 ```
 
 This runs every test with coverage (minimum 90 % lines, 75 % branches). No test calls the real Claude API or needs a key.
+
+With Rancher Desktop or Colima, Docker listens on another socket. Tell Testcontainers where it is, for example:
+
+```bash
+export DOCKER_HOST=unix://$HOME/.rd/docker.sock
+export TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock
+```
 
 ## Safety nets
 
@@ -99,7 +107,7 @@ This runs every test with coverage (minimum 90 % lines, 75 % branches). No test 
 
 ## Under the hood
 
-Hexagonal architecture with a plain-Java domain, Spring Boot 3.5 and SQLite, as in mb2e. Start with [`AGENTS.md`](AGENTS.md) and [`docs/INDEX.md`](docs/INDEX.md); the decisions are in [`docs/decisions/`](docs/decisions/README.md).
+Hexagonal architecture with a plain-Java domain, Spring Boot 3.5, PostgreSQL with Flyway migrations, as in mb2e. Start with [`AGENTS.md`](AGENTS.md) and [`docs/INDEX.md`](docs/INDEX.md); the decisions are in [`docs/decisions/`](docs/decisions/README.md).
 
 ## License
 

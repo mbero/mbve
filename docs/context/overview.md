@@ -28,7 +28,7 @@ mbve (Markdown Based Video Engine) turns a published note of the owner's knowled
 ## Modes
 
 - **CLI (local):** `mbve storyboard <note.md>` reads one note file and prints its storyboard. No broker and no database (P2).
-- **Server (owner's host):** an Artemis listener takes each snapshot, writes storyboards and keeps the state in `mbve.db` (P2).
+- **Server (owner's host):** an Artemis listener takes each snapshot, writes storyboards and keeps the state in the PostgreSQL schema `mbve` (P2).
 
 ## Environments
 

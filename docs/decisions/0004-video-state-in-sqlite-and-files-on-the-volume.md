@@ -1,12 +1,10 @@
 ---
 title: Keep the video state in the SQLite file mbve.db and the video files on the workspace volume
 type: decision
-status: current
+status: superseded
 updated: 2026-12-02
 sources:
   - src/main/java/io/github/mbero/mbve/domain/port/out/VideoStore.java
-  - src/main/java/io/github/mbero/mbve/adapter/out/persistence/SqliteVideoStore.java
-  - src/main/resources/db/videos.sql
 tags: [video]
 ---
 
@@ -14,11 +12,11 @@ tags: [video]
 
 | Field | Value |
 |---|---|
-| Status | accepted |
+| Status | superseded |
 | Date | 2026-12-02 |
 | Deciders | Project owner (decision D4 of 2026-11-30, retention decided 2026-12-02) |
 | Supersedes | none |
-| Superseded by | none |
+| Superseded by | [0008](0008-video-state-in-a-shared-postgresql-instance.md) |
 
 ## Context
 

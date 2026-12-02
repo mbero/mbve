@@ -13,7 +13,7 @@ are stubs. They point to this file. Never duplicate content into them.
 |---|---|
 | Name | mbve |
 | Purpose | Markdown based video engine: turns published notes of mb2e into short narrated videos; a local CLI and a server mode |
-| Stack | Spring Boot 3.5.16, Maven, SQLite, Anthropic Java SDK; Spring Shell and ActiveMQ Artemis come in P2 |
+| Stack | Spring Boot 3.5.16, Maven, PostgreSQL 18 with Flyway, Anthropic Java SDK, Testcontainers; Spring Shell and ActiveMQ Artemis come in P2 |
 | Language / runtime | Java 25 |
 | Package root / namespace | `io.github.mbero.mbve` |
 | Code location | Repository root: `pom.xml`, `src/`; the knowledge base is in `docs/` |
@@ -140,7 +140,7 @@ wrapper, if one exists, lives in the folder of that tool, for example
 | Task | Command |
 |---|---|
 | Build | `mvn -q clean verify` (no Maven wrapper exists) |
-| Unit tests | `mvn test` |
+| Unit tests | `mvn test` (needs Docker for the store tests) |
 | Test coverage | `mvn -q clean verify` (JaCoCo minimum: 90 % lines, 75 % branches) |
 | Run | not yet: the CLI command `mbve storyboard` and the server mode come in P2 (mbero/mbve#2) |
 | Lint / format | `n/a` |

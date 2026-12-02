@@ -25,7 +25,7 @@ pattern to follow when mbve gets the same kind of class. Java paths are below
 | Element | Rule | Example |
 |---|---|---|
 | Package | `io.github.mbero.mbve.<layer>.<direction>.<technology>` | `io.github.mbero.mbve.adapter.out.persistence` |
-| Class | A domain noun. No `Impl` suffix. A service ends with `Service`. An adapter starts with its technology. | `StoryboardService`, `SqliteVideoStore`, `ClaudeScriptWriter` |
+| Class | A domain noun. No `Impl` suffix. A service ends with `Service`. An adapter starts with its technology. | `StoryboardService`, `PostgresVideoStore`, `ClaudeScriptWriter` |
 | Inbound port | Ends with `UseCase` | `StoryboardUseCase` |
 | Outbound port | A role noun, no prefix and no suffix | `VideoStore`, `ScriptWriter` |
 | Shell command class | Ends with `Command` | `RunCommand` |
@@ -43,7 +43,7 @@ io.github.mbero.mbve
 ├── adapter
 │   ├── in.shell           shell commands (P2)
 │   ├── in.messaging       the Artemis listener (P2)
-│   ├── out.persistence    SQLite and the video files
+│   ├── out.persistence    PostgreSQL and the video files
 │   └── out.external       the Claude API
 ├── domain
 │   ├── model              records
@@ -86,7 +86,7 @@ See [`architecture.md`](architecture.md) for the evidence.
 |---|---|---|---|
 | Unit | JUnit 5, AssertJ | `<ClassUnderTest>Test` | `mvn test` |
 | Spring context | `SpringApplication.run` in a test | `MbveApplicationTest` | `mvn test` |
-| Adapter | a real SQLite file in `@TempDir`; a local `HttpServer` that plays the Claude API | `SqliteVideoStoreTest`, `ClaudeScriptWriterTest` | `mvn test` |
+| Adapter | a real PostgreSQL in Docker (Testcontainers), one fresh schema per test; a local `HttpServer` that plays the Claude API | `PostgresVideoStoreTest`, `ClaudeScriptWriterTest` | `mvn test` |
 
 **Rules:**
 
@@ -98,7 +98,7 @@ See [`architecture.md`](architecture.md) for the evidence.
 
 ## Error handling
 
-- `StoreFailure` (SQLite, files) and `ScriptFailure` (Claude API) are the failures of the ports.
+- `StoreFailure` (PostgreSQL, files) and `ScriptFailure` (Claude API) are the failures of the ports.
 - A video that meets a temporary failure ends as `failed` and is tried again on the next run; a storyboard that cannot be made from this revision ends as `refused` with the reason.
 - An error text never holds a key, note text or a storyboard.
 
@@ -126,6 +126,7 @@ See [`architecture.md`](architecture.md) for the evidence.
 ## Common traps in this codebase
 
 - **Symptom:** `./mvnw: no such file or directory`. **Cause:** the project has no Maven wrapper. **Fix:** use `mvn`.
+- **Symptom:** `Could not find a valid Docker environment`. **Cause:** Rancher Desktop or Colima listens on another socket. **Fix:** set `DOCKER_HOST` and `TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE` (README, Build).
 - **Symptom:** the Claude adapter test expects an `Authorization: Bearer` header, not `x-api-key`. **Cause:** the Anthropic Java SDK 3.3.0 sends the key that way. **Fix:** none needed.
 
 ## What could not be verified

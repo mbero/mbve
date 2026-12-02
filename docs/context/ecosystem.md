@@ -13,6 +13,7 @@ tags: [ecosystem]
 | System | Direction | Contract | Evidence |
 |---|---|---|---|
 | mb2e (github.com/mbero/mb2e) | in | One snapshot message per successful deployment over an ActiveMQ Artemis queue | ADR 0003, mbero/mb2e#19 |
+| PostgreSQL 18 | out | One instance on the host shared with mb2e; mbve uses only its schema `mbve` and its role | ADR 0008 |
 | Claude API | out | Messages API with a JSON schema output format; model `claude-sonnet-5-5` | `ClaudeScriptWriter.java`, ADR 0005 |
 | ElevenLabs | out | Narration (P4) | mbero/mbve#4 |
 | YouTube Data API | out | Private upload (P5) | mbero/mbve#5 |

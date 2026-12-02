@@ -13,66 +13,70 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
+import javax.sql.DataSource;
 
 /**
- * Keeps the video state in the table {@code videos} of the SQLite file {@code mbve.db}, the storyboard as JSON text, and
+ * Keeps the video state in the table {@code videos} of a PostgreSQL schema, the storyboard as {@code jsonb}, and
  * the files of each video in {@code <videos>/<id>/}. Pruning deletes files only; the rows stay.
  */
-public class SqliteVideoStore implements VideoStore {
+public class PostgresVideoStore implements VideoStore {
 
     private static final String COLUMNS = "id, note, revision, state, lang, length, voice, storyboard, reason, "
             + "detected_at, updated_at";
     private static final String NEWEST_FIRST = " ORDER BY updated_at DESC, id DESC";
 
-    private final SqliteFile database;
+    private final DataSource database;
     private final Path videos;
     private final ObjectMapper json = new ObjectMapper();
 
-    public SqliteVideoStore(Path file, Path videos) {
-        this.database = new SqliteFile(file, "/db/videos.sql");
+    /** Uses a data source whose connections already point at the schema of mbve. */
+    public PostgresVideoStore(DataSource database, Path videos) {
+        this.database = database;
         this.videos = videos.toAbsolutePath();
     }
 
     @Override
-    public synchronized Optional<Video> find(String note, int revision) {
-        List<Video> found = query("SELECT " + COLUMNS + " FROM videos WHERE note = ? AND revision = ?", note, revision);
-        return found.stream().findFirst();
+    public Optional<Video> find(String note, int revision) {
+        return query("SELECT " + COLUMNS + " FROM videos WHERE note = ? AND revision = ?", note, revision)
+                .stream().findFirst();
     }
 
     @Override
-    public synchronized Video save(Video video) {
-        try (Connection connection = database.open()) {
+    public Video save(Video video) {
+        try (Connection connection = database.getConnection()) {
             if (video.id() == 0) {
                 return insert(connection, video);
             }
             try (PreparedStatement update = connection.prepareStatement("UPDATE videos SET state = ?, "
-                    + "storyboard = ?, reason = ?, updated_at = ? WHERE id = ?")) {
+                    + "storyboard = CAST(? AS jsonb), reason = ?, updated_at = ? WHERE id = ?")) {
                 update.setString(1, video.state());
                 update.setString(2, storyboardJson(video.storyboard()));
                 update.setString(3, video.reason());
-                update.setString(4, video.updatedAt().toString());
+                update.setObject(4, time(video.updatedAt()));
                 update.setLong(5, video.id());
                 if (update.executeUpdate() != 1) {
-                    throw new StoreFailure("The video " + video.id() + " is not in the store: " + database.path(), null);
+                    throw new StoreFailure("The video " + video.id() + " is not in the store", null);
                 }
                 return video;
             }
         } catch (SQLException failure) {
-            throw new StoreFailure("The video store cannot be written: " + database.path(), failure);
+            throw new StoreFailure("The video store cannot be written (SQL state " + failure.getSQLState() + ")",
+                    failure);
         }
     }
 
     private Video insert(Connection connection, Video video) throws SQLException {
         try (PreparedStatement insert = connection.prepareStatement("INSERT INTO videos (note, revision, state, "
-                + "lang, length, voice, storyboard, reason, detected_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                Statement.RETURN_GENERATED_KEYS)) {
+                + "lang, length, voice, storyboard, reason, detected_at, updated_at) "
+                + "VALUES (?, ?, ?, ?, ?, ?, CAST(? AS jsonb), ?, ?, ?) RETURNING id")) {
             insert.setString(1, video.note());
             insert.setInt(2, video.revision());
             insert.setString(3, video.state());
@@ -81,12 +85,11 @@ public class SqliteVideoStore implements VideoStore {
             insert.setString(6, video.voice());
             insert.setString(7, storyboardJson(video.storyboard()));
             insert.setString(8, video.reason());
-            insert.setString(9, video.detectedAt().toString());
-            insert.setString(10, video.updatedAt().toString());
-            insert.executeUpdate();
-            try (ResultSet keys = insert.getGeneratedKeys()) {
-                keys.next();
-                return new Video(keys.getLong(1), video.note(), video.revision(), video.state(), video.lang(),
+            insert.setObject(9, time(video.detectedAt()));
+            insert.setObject(10, time(video.updatedAt()));
+            try (ResultSet key = insert.executeQuery()) {
+                key.next();
+                return new Video(key.getLong(1), video.note(), video.revision(), video.state(), video.lang(),
                         video.length(), video.voice(), video.storyboard(), video.reason(), video.detectedAt(),
                         video.updatedAt());
             }
@@ -94,19 +97,18 @@ public class SqliteVideoStore implements VideoStore {
     }
 
     @Override
-    public synchronized List<Video> newest(int limit) {
+    public List<Video> newest(int limit) {
         return query("SELECT " + COLUMNS + " FROM videos" + NEWEST_FIRST + " LIMIT ?", Math.max(0, limit));
     }
 
     @Override
-    public synchronized List<Video> latestPerNote() {
-        return query("SELECT " + COLUMNS + " FROM videos v WHERE revision = "
-                + "(SELECT MAX(revision) FROM videos w WHERE w.note = v.note) ORDER BY note");
+    public List<Video> latestPerNote() {
+        return query("SELECT DISTINCT ON (note) " + COLUMNS + " FROM videos ORDER BY note, revision DESC");
     }
 
     @Override
-    public synchronized int pruneFiles(int keep) {
-        List<Video> older = query("SELECT " + COLUMNS + " FROM videos" + NEWEST_FIRST + " LIMIT -1 OFFSET ?",
+    public int pruneFiles(int keep) {
+        List<Video> older = query("SELECT " + COLUMNS + " FROM videos" + NEWEST_FIRST + " OFFSET ?",
                 Math.max(0, keep));
         int deleted = 0;
         for (Video video : older) {
@@ -130,7 +132,8 @@ public class SqliteVideoStore implements VideoStore {
     }
 
     private List<Video> query(String sql, Object... parameters) {
-        try (Connection connection = database.open(); PreparedStatement select = connection.prepareStatement(sql)) {
+        try (Connection connection = database.getConnection();
+                PreparedStatement select = connection.prepareStatement(sql)) {
             for (int i = 0; i < parameters.length; i++) {
                 select.setObject(i + 1, parameters[i]);
             }
@@ -139,13 +142,22 @@ public class SqliteVideoStore implements VideoStore {
                 while (rows.next()) {
                     out.add(new Video(rows.getLong(1), rows.getString(2), rows.getInt(3), rows.getString(4),
                             rows.getString(5), rows.getString(6), rows.getString(7), storyboard(rows.getString(8)),
-                            rows.getString(9), Instant.parse(rows.getString(10)), Instant.parse(rows.getString(11))));
+                            rows.getString(9), instant(rows, 10), instant(rows, 11)));
                 }
             }
             return out;
         } catch (SQLException failure) {
-            throw new StoreFailure("The video store cannot be read: " + database.path(), failure);
+            throw new StoreFailure("The video store cannot be read (SQL state " + failure.getSQLState() + ")",
+                    failure);
         }
+    }
+
+    private static OffsetDateTime time(Instant instant) {
+        return OffsetDateTime.ofInstant(instant, ZoneOffset.UTC);
+    }
+
+    private static Instant instant(ResultSet rows, int column) throws SQLException {
+        return rows.getObject(column, OffsetDateTime.class).toInstant();
     }
 
     private String storyboardJson(Storyboard storyboard) {
@@ -160,7 +172,7 @@ public class SqliteVideoStore implements VideoStore {
         try {
             return text == null ? null : json.readValue(text, Storyboard.class);
         } catch (JsonProcessingException failure) {
-            throw new StoreFailure("A stored storyboard cannot be read: " + database.path(), failure);
+            throw new StoreFailure("A stored storyboard cannot be read", failure);
         }
     }
 }

@@ -15,8 +15,9 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.postgresql.ds.PGSimpleDataSource;
 
-class SqliteVideoStoreTest {
+class PostgresVideoStoreTest {
 
     private static final Instant T0 = Instant.parse("2026-12-02T10:00:00Z");
     private static final Storyboard BOARD = new Storyboard(1, "en", "MCP", List.of(
@@ -27,11 +28,14 @@ class SqliteVideoStoreTest {
     @TempDir
     Path root;
 
-    private SqliteVideoStore store;
+    private PGSimpleDataSource source;
+    private PostgresVideoStore store;
 
     @BeforeEach
     void open() {
-        store = new SqliteVideoStore(root.resolve("mbve.db"), root.resolve("videos"));
+        source = TestDatabase.freshSchema();
+        DatabaseSchema.migrate(source, source.getCurrentSchema());
+        store = new PostgresVideoStore(source, root.resolve("videos"));
     }
 
     private Video detected(String note, int revision, Instant at) {
@@ -51,17 +55,17 @@ class SqliteVideoStoreTest {
     }
 
     @Test
-    void theStateSurvivesANewStoreOnTheSameFile() throws Exception {
+    void theStateSurvivesANewStoreOnTheSameSchemaAndAMigrationRunsOnce() {
         detected("a.md", 1, T0);
-        assertThat(new SqliteVideoStore(root.resolve("mbve.db"), root.resolve("videos")).newest(5)).hasSize(1);
-        assertThat(Files.exists(root.resolve("mbve.db"))).isTrue();
+        DatabaseSchema.migrate(source, source.getCurrentSchema());
+        assertThat(new PostgresVideoStore(source, root.resolve("videos")).newest(5)).hasSize(1);
     }
 
     @Test
     void oneNoteHasOneRowPerRevision() {
         detected("a.md", 1, T0);
         assertThatThrownBy(() -> detected("a.md", 1, T0)).isInstanceOf(StoreFailure.class)
-                .hasMessageContaining("cannot be written");
+                .hasMessage("The video store cannot be written (SQL state 23505)");
     }
 
     @Test
@@ -94,12 +98,23 @@ class SqliteVideoStoreTest {
     }
 
     @Test
-    void anUnknownIdOrABrokenFileIsAStoreFailure() throws Exception {
+    void anUnknownIdOrAMissingTableIsAStoreFailureWithoutConnectionDetails() {
         Video ghost = new Video(99, "x.md", 1, Video.FAILED, "", "", "", null, null, T0, T0);
-        assertThatThrownBy(() -> store.save(ghost)).isInstanceOf(StoreFailure.class).hasMessageContaining("99");
-        Files.writeString(root.resolve("broken.db"), "not a database");
-        SqliteVideoStore broken = new SqliteVideoStore(root.resolve("broken.db"), root.resolve("videos"));
-        assertThatThrownBy(() -> broken.newest(1)).isInstanceOf(StoreFailure.class).hasMessageContaining("cannot be read");
-        assertThatThrownBy(() -> broken.save(ghost)).isInstanceOf(StoreFailure.class);
+        assertThatThrownBy(() -> store.save(ghost)).isInstanceOf(StoreFailure.class)
+                .hasMessage("The video 99 is not in the store");
+
+        PostgresVideoStore unmigrated = new PostgresVideoStore(TestDatabase.freshSchema(), root.resolve("videos"));
+        assertThatThrownBy(() -> unmigrated.newest(1)).isInstanceOf(StoreFailure.class)
+                .hasMessage("The video store cannot be read (SQL state 42P01)");
+        assertThatThrownBy(() -> unmigrated.save(ghost)).isInstanceOf(StoreFailure.class)
+                .hasMessageStartingWith("The video store cannot be written");
+    }
+
+    @Test
+    void anUnreachableDatabaseFailsTheMigrationWithTheSchemaName() {
+        PGSimpleDataSource nowhere = new PGSimpleDataSource();
+        nowhere.setUrl("jdbc:postgresql://127.0.0.1:1/none?connectTimeout=2");
+        assertThatThrownBy(() -> DatabaseSchema.migrate(nowhere, "mbve")).isInstanceOf(StoreFailure.class)
+                .hasMessage("The schema 'mbve' cannot be migrated");
     }
 }

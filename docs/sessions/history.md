@@ -34,4 +34,5 @@ Procedure: [`.agents/procedures/session-handoff.md`](../../.agents/procedures/se
 - **Done:** the knowledge-base skeleton, `LICENSE` (all rights reserved), the logo, the Maven build; the storyboard code of the mb2e branch `feature/video-ready` (never pushed) imported under `io.github.mbero.mbve`; `StoryboardService` now takes a `VideoSnapshot` instead of reading the vault; ADRs 0002–0007.
 - **Issues:** mb2e #11 and #13–#17 were transferred here as #1–#6; P0 is #7; the sender in mb2e is mbero/mb2e#19.
 - **Decisions:** ActiveMQ Artemis; one snapshot per deployment; CLI `mbve storyboard <note.md>`; `GET /api/videos` comes with P5; shared code is copied.
+- **Later the same day:** the owner chose PostgreSQL to practise a production stack (ADR 0008): one instance for mb2e and mbve, one schema and role each, Flyway, Testcontainers. `SqliteVideoStore` became `PostgresVideoStore`. Testcontainers needs `DOCKER_HOST` with Rancher Desktop.
 - **Open:** default `video.length` = `short` (owner); where the broker runs on the host (owner); how the YouTube id reaches mb2e in P6 (owner).

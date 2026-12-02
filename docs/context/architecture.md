@@ -7,7 +7,7 @@ sources:
   - src/main/java/io/github/mbero/mbve/domain/service/StoryboardService.java
   - src/main/java/io/github/mbero/mbve/domain/port/out/VideoStore.java
   - src/main/java/io/github/mbero/mbve/domain/port/out/ScriptWriter.java
-  - src/main/java/io/github/mbero/mbve/adapter/out/persistence/SqliteVideoStore.java
+  - src/main/java/io/github/mbero/mbve/adapter/out/persistence/PostgresVideoStore.java
   - src/main/java/io/github/mbero/mbve/adapter/out/external/ClaudeScriptWriter.java
 tags: [architecture]
 ---
@@ -21,7 +21,7 @@ mb2e ──snapshot (JSON)──> Artemis queue ──> [P2] listener ──> St
                                                                StoryboardService
                                                                  ├─ ScriptWriter ──> ClaudeScriptWriter ──> Claude API
                                                                  ├─ StoryboardValidator (closed scene catalog)
-                                                                 └─ VideoStore ────> SqliteVideoStore ──> mbve.db + <workspace>/videos/
+                                                                 └─ VideoStore ────> PostgresVideoStore ──> PostgreSQL schema mbve + <workspace>/videos/
 ```
 
 ## Building blocks
@@ -32,12 +32,13 @@ mb2e ──snapshot (JSON)──> Artemis queue ──> [P2] listener ──> St
 | `StoryboardService` | One run per snapshot: withdraw, skip a stored revision, write, validate, store, prune files | `domain/service/StoryboardService.java` |
 | `StoryboardValidator` | Checks the storyboard against the scene catalog and its limits | `domain/service/StoryboardValidator.java`, ADR 0005 |
 | `ClaudeScriptWriter` | Asks Claude with a JSON schema output format; maps errors to `ScriptFailure` | `adapter/out/external/ClaudeScriptWriter.java` |
-| `SqliteVideoStore` | Table `videos` in `mbve.db`, files of the 20 newest videos | `adapter/out/persistence/SqliteVideoStore.java`, ADR 0004 |
+| `PostgresVideoStore` | Table `videos` in the schema `mbve`, files of the 20 newest videos | `adapter/out/persistence/PostgresVideoStore.java`, ADR 0008 |
+| `DatabaseSchema` | Flyway migrations from `db/migration` | `adapter/out/persistence/DatabaseSchema.java`, ADR 0008 |
 | `FrontMatter`, `VideoSettings` | Copied from mb2e for the local CLI (P2) | ADR 0007 |
 
 ## Layering
 
-The layer rules of [`conventions.md`](conventions.md) apply. The domain never imports Spring, JDBC or the Anthropic SDK.
+The layer rules of [`conventions.md`](conventions.md) apply. The domain never imports Spring, JDBC or the Anthropic SDK. One PostgreSQL instance serves mb2e and mbve; each has its own schema and role (ADR 0008).
 
 ## Known debt
 

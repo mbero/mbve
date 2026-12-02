@@ -51,10 +51,11 @@ question a new person asks six months later: *why is it built this way?*
 | [0001](0001-record-architecture-decisions.md) | Record architecture decisions | accepted | 2026-11-06 |
 | [0002](0002-mbve-is-a-separate-service-beside-mb2e.md) | Make the video engine a separate service beside mb2e, with a CLI and a server mode | accepted | 2026-12-02 |
 | [0003](0003-candidates-arrive-as-one-snapshot-over-artemis.md) | Receive the video candidates as one snapshot message per mb2e deployment over ActiveMQ Artemis | accepted | 2026-12-02 |
-| [0004](0004-video-state-in-sqlite-and-files-on-the-volume.md) | Keep the video state in the SQLite file mbve.db and the video files on the workspace volume | accepted | 2026-12-02 |
+| [0004](0004-video-state-in-sqlite-and-files-on-the-volume.md) | Keep the video state in the SQLite file mbve.db and the video files on the workspace volume | superseded | 2026-12-02 |
 | [0005](0005-storyboard-json-from-a-closed-scene-catalog.md) | Let Claude write a validated storyboard JSON from a closed scene catalog, never HTML | accepted | 2026-12-02 |
 | [0006](0006-anthropic-key-through-the-allow-list.md) | Pass the Anthropic API key only through the MBVE_ allow-list with a _FILE twin | accepted | 2026-12-02 |
 | [0007](0007-copy-shared-code-from-mb2e.md) | Copy the code that mbve shares with mb2e instead of a shared library | accepted | 2026-12-02 |
+| [0008](0008-video-state-in-a-shared-postgresql-instance.md) | Keep the video state in PostgreSQL, one instance shared with mb2e, one schema per service | accepted | 2026-12-02 |
 
 > Add a row for every new ADR. `bootstrap/check.sh` reports a file missing from
 > this table.
