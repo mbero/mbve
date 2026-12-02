@@ -1,0 +1,11 @@
+target/
+.idea/
+*.iml
+.vscode/
+.DS_Store
+.env
+.env.local
+
+# Local Claude Code settings; the shared slash commands stay tracked
+.claude/*
+!.claude/commands/

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="440" viewBox="0 0 900 440" role="img" aria-label="mbve - Markdown Based Video Engine">
+  <rect width="900" height="440" fill="#23262d"/>
+  <path d="M282 60H86v212h196" fill="none" stroke="#e6e5dd" stroke-width="22"/>
+  <text x="138" y="262" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="232" font-weight="500" letter-spacing="-4" fill="#e6e5dd">mb<tspan fill="#4377dd">v</tspan>e</text>
+  <rect x="724" y="221" width="40" height="40" fill="#4377dd"/>
+  <text x="78" y="370" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="50" fill="#e6e5dd">Markdown Based Video Engine</text>
+</svg>
