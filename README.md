@@ -26,7 +26,7 @@ flowchart LR
 
 A new video is made only when `video.revision` changes, never on every edit.
 
-> **Status:** early. The storyboard part (domain, store, Claude adapter) is built and tested. The queue listener, the `mbve storyboard` command, the renderer and the upload come next. See the [board](https://github.com/users/mbero/projects/9) and the epic [#1](https://github.com/mbero/mbve/issues/1).
+> **Status:** early. The storyboard part works end to end: the queue listener, the `mbve storyboard` command, the Claude adapter and the store are built and tested. The renderer, the narration and the upload come next (P3–P5). See the [board](https://github.com/users/mbero/projects/9) and the epic [#1](https://github.com/mbero/mbve/issues/1).
 
 ## Marking a note for a video
 
@@ -151,8 +151,8 @@ Settings are `MBVE_*` variables (`.env.example`). Any other variable has no effe
 
 - **Only public notes.** mbve never reads the vault; it gets the text of qualified notes from mb2e, or one note file you name.
 - **The key stays in the process.** The Anthropic key comes only from `MBVE_ANTHROPIC_API_KEY` or its `_FILE` twin. It never reaches a log line, a report or a child process.
-- **Cost caps.** A note over 60000 characters is refused before any call, and each call has an output token cap.
-- **Bounded disk use.** Only the 20 newest videos keep their files.
+- **Cost caps.** A note over `MBVE_MAX_NOTE_CHARACTERS` (default 60000) is refused before any call, and each call has an output token cap (`MBVE_CLAUDE_MAX_OUTPUT_TOKENS`, default 8000).
+- **Bounded disk use.** Only the newest videos keep their files (`MBVE_KEEP_FILES`, default 20).
 - **No endless retries.** A malformed message is refused once. A run that fails (for example the database is down) comes back at most 5 times, then it is dropped and logged; the next snapshot of mb2e brings the same notes again.
 
 ## Under the hood
