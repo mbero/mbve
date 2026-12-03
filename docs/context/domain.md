@@ -2,7 +2,7 @@
 title: Domain rules
 type: context
 status: draft
-updated: 2026-12-02
+updated: 2026-12-03
 sources:
   - src/main/java/io/github/mbero/mbve/domain/service/StoryboardService.java
   - src/main/java/io/github/mbero/mbve/domain/service/StoryboardValidator.java
@@ -37,4 +37,6 @@ tags: [domain]
 | BR-007 | A storyboard is valid only with scenes from the closed catalog and within the field limits; otherwise the video is `refused` with the reason. | confirmed | `StoryboardValidator.java`, ADR 0005 | owner, 2026-11-30 |
 | BR-008 | An unset `video.length` means `short` (1–4 scenes, at most 1200 narration characters); `standard` is 3–12 scenes and at most 6000. | inferred | `StoryboardValidator.java` | open: the owner has not confirmed the default |
 | BR-009 | A snapshot of another schema version starts no work. | inferred | `StoryboardService.java` | |
+| BR-011 | A malformed snapshot message is refused once and never run; a run that fails is delivered again at most 5 times, then dropped. | inferred | `SnapshotListener.java` | |
+| BR-012 | The CLI writes the storyboard of a local note with the same limits and validation as the server and stores nothing; the tags of the note do not count. | confirmed | `DraftService.java` | owner, 2026-12-02 (D11) |
 | BR-010 | The files of the 20 newest videos stay; older files are deleted, their rows stay. | confirmed | `PostgresVideoStore.java`, ADR 0008 | owner, 2026-12-02 |

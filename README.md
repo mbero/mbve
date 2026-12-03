@@ -79,9 +79,9 @@ Every scene has its narration. The prompt allows only facts from the note. An in
 ## What you need
 
 - JDK 25 and Maven 3.9+ (there is no Maven wrapper).
-- For real storyboards: an Anthropic API key (P2).
-- For the server mode: a PostgreSQL 18 database, an ActiveMQ Artemis broker and a running mb2e (P2).
-- For the tests: Docker. The store tests start a PostgreSQL container (Testcontainers).
+- For real storyboards: an Anthropic API key.
+- For the server mode: a PostgreSQL 18 database, an ActiveMQ Artemis broker and a running mb2e that sends to it.
+- For the tests: Docker. The store and server tests start a PostgreSQL container (Testcontainers); the broker runs inside the test.
 
 ## Build
 
@@ -98,12 +98,62 @@ export DOCKER_HOST=unix://$HOME/.rd/docker.sock
 export TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock
 ```
 
+## Run it
+
+Write the storyboard of one local note. No broker and no database are involved; the note needs a valid `video.revision`, its tags do not count.
+
+```bash
+export MBVE_ANTHROPIC_API_KEY=...        # or MBVE_ANTHROPIC_API_KEY_FILE=/path/to/key
+java -jar target/mbve.jar storyboard notes/ai/mcp.md          # prints the storyboard JSON
+java -jar target/mbve.jar storyboard notes/ai/mcp.md --json   # prints {outcome, note, reason, storyboard}
+```
+
+Exit codes: `0` a storyboard, `1` a failed call (try again), `2` a refused note, `64` a wrong command, `78` a missing or wrong setting.
+
+Run the service. It takes each snapshot of mb2e from the queue, writes the missing storyboards and stores them:
+
+```bash
+cp .env.example .env      # then fill in the values
+set -a; . ./.env; set +a
+java -jar target/mbve.jar serve
+```
+
+The service has no web server yet. It logs one `step=` line per event on the logger `mbve.step`:
+
+| Line | When |
+|---|---|
+| `step=start outcome=started queue=... schema=... model=...` | after the start |
+| `step=broker outcome=connected\|unavailable` | when the broker connection changes; mbve tries again every 5 s |
+| `step=video outcome=ok\|failed\|refused traceId=... scriptReady=N refused=N failed=N withdrawn=N skipped=N` | once per snapshot |
+| `step=storyboard outcome=<state> note=... revision=N reason=...` | once per video that changed state |
+
+### Settings
+
+Settings are `MBVE_*` variables (`.env.example`). Any other variable has no effect. A secret may come from `NAME_FILE` instead of `NAME`, never both.
+
+| Variable | Required | Default | Meaning |
+|---|---|---|---|
+| `MBVE_ANTHROPIC_API_KEY` | yes | | The Claude API key; or `MBVE_ANTHROPIC_API_KEY_FILE`. |
+| `MBVE_CLAUDE_MODEL` | no | `claude-sonnet-5-5` | The model that writes the storyboards. |
+| `MBVE_CLAUDE_MAX_OUTPUT_TOKENS` | no | `8000` | The output token cap of one call, 1000 to 64000. |
+| `MBVE_CLAUDE_TIMEOUT_SECONDS` | no | `120` | The time budget of one call, 10 to 600. |
+| `MBVE_MAX_NOTE_CHARACTERS` | no | `60000` | A longer note is refused before any call. |
+| `MBVE_DB_URL` | server | | `jdbc:postgresql://<host>[:<port>]/<database>`, no parameters. |
+| `MBVE_DB_USER`, `MBVE_DB_PASSWORD` | server | | The PostgreSQL role of mbve; or `MBVE_DB_PASSWORD_FILE`. |
+| `MBVE_DB_SCHEMA` | no | `mbve` | Flyway creates and migrates it at start; a database that cannot be reached stops the start. |
+| `MBVE_BROKER_URL` | server | | `tcp://<host>:<port>` of ActiveMQ Artemis. |
+| `MBVE_BROKER_USER`, `MBVE_BROKER_PASSWORD` | no | | The broker login; both or neither. |
+| `MBVE_QUEUE` | no | `mb2e.video.snapshots` | The queue that mb2e sends to. |
+| `MBVE_WORKSPACE` | no | `/var/lib/mbve` | The video files live in `<workspace>/videos/`. |
+| `MBVE_KEEP_FILES` | no | `20` | The newest videos that keep their files. |
+
 ## Safety nets
 
 - **Only public notes.** mbve never reads the vault; it gets the text of qualified notes from mb2e, or one note file you name.
 - **The key stays in the process.** The Anthropic key comes only from `MBVE_ANTHROPIC_API_KEY` or its `_FILE` twin. It never reaches a log line, a report or a child process.
 - **Cost caps.** A note over 60000 characters is refused before any call, and each call has an output token cap.
 - **Bounded disk use.** Only the 20 newest videos keep their files.
+- **No endless retries.** A malformed message is refused once. A run that fails (for example the database is down) comes back at most 5 times, then it is dropped and logged; the next snapshot of mb2e brings the same notes again.
 
 ## Under the hood
 

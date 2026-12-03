@@ -2,7 +2,7 @@
 title: Architecture
 type: context
 status: draft
-updated: 2026-12-02
+updated: 2026-12-03
 sources:
   - src/main/java/io/github/mbero/mbve/domain/service/StoryboardService.java
   - src/main/java/io/github/mbero/mbve/domain/port/out/VideoStore.java
@@ -17,7 +17,7 @@ tags: [architecture]
 Hexagonal, as in mb2e: plain-Java domain code with ports; Spring only in the adapters and the wiring.
 
 ```text
-mb2e ──snapshot (JSON)──> Artemis queue ──> [P2] listener ──> StoryboardUseCase
+mb2e ──snapshot (JSON)──> Artemis queue ──> SnapshotListener ──> StoryboardUseCase
                                                                StoryboardService
                                                                  ├─ ScriptWriter ──> ClaudeScriptWriter ──> Claude API
                                                                  ├─ StoryboardValidator (closed scene catalog)
@@ -34,7 +34,12 @@ mb2e ──snapshot (JSON)──> Artemis queue ──> [P2] listener ──> St
 | `ClaudeScriptWriter` | Asks Claude with a JSON schema output format; maps errors to `ScriptFailure` | `adapter/out/external/ClaudeScriptWriter.java` |
 | `PostgresVideoStore` | Table `videos` in the schema `mbve`, files of the 20 newest videos | `adapter/out/persistence/PostgresVideoStore.java`, ADR 0008 |
 | `DatabaseSchema` | Flyway migrations from `db/migration` | `adapter/out/persistence/DatabaseSchema.java`, ADR 0008 |
-| `FrontMatter`, `VideoSettings` | Copied from mb2e for the local CLI (P2) | ADR 0007 |
+| `FrontMatter`, `VideoSettings` | Copied from mb2e; the CLI reads the settings of a local note | ADR 0007 |
+| `SnapshotListener` | One transacted JMS session; one message is one run; malformed messages refused, failed runs at most 5 deliveries | `adapter/in/messaging/SnapshotListener.java` |
+| `DraftService`, `ScriptStep` | The CLI use case and the write-and-validate step that it shares with `StoryboardService` | `domain/service/` |
+| `StoryboardCommand` | `mbve storyboard <note.md> [--json]`; no broker, no database | `adapter/in/cli/StoryboardCommand.java` |
+| `MbveEnvironment`, `Settings` | The `MBVE_*` allow-list; secrets hidden in every text form | `MbveEnvironment.java`, ADR 0006 |
+| `StepLog` | One `step=` line per event on the logger `mbve.step` | `adapter/in/log/StepLog.java` |
 
 ## Layering
 
@@ -42,4 +47,4 @@ The layer rules of [`conventions.md`](conventions.md) apply. The domain never im
 
 ## Known debt
 
-- The Artemis listener, the CLI command, the settings allow-list and the step log are not built yet (P2 S05–S07).
+- The service has no health endpoint and no container image yet; `GET /api/videos` comes with P5.

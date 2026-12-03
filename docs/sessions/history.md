@@ -28,6 +28,14 @@ Procedure: [`.agents/procedures/session-handoff.md`](../../.agents/procedures/se
 
 ---
 
+## 2026-12-03 — Session 2: the listener, the CLI and the allow-list (P2 S05–S07)
+
+- **Done:** `SnapshotListener` (one transacted JMS session, malformed refused once, failed run at most 5 deliveries, broker retry every 5 s); `mbve storyboard <note.md> [--json]` through `DraftService` and the shared `ScriptStep`; `MbveEnvironment` (`MBVE_*`, `_FILE` twins) and `Settings` with hidden secrets; `StepLog` (`step=start|broker|video|storyboard`); `ServerModeEndToEndTest` on PostgreSQL, an embedded broker and a local Claude stand-in.
+- **Found by the end-to-end test:** mb2e sends `"voice": null` for a note without a voice, and the column `voice` is `NOT NULL`; `Video.detected` now stores a missing setting as an empty text.
+- **Dead end:** the embedded broker fails on Java 25 with `getSubject is not supported` while its audit log is on; `src/test/resources/logback-test.xml` switches `org.apache.activemq.audit` off.
+- **Choices:** the CLI starts no Spring context; the server has no web server yet (the listener thread keeps the process alive); the note limit default stays 60000 as in ADR 0005.
+- **Open:** container image and compose for mbve (owner: which host compose); health endpoint (P5); default `video.length` (owner).
+
 ## 2026-12-02 — Session 1: the repository starts from the mb2e video branch
 
 - **Goal:** move the video work out of mb2e into this repository (owner, 2026-12-02).
