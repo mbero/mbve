@@ -5,7 +5,6 @@ import io.github.mbero.mbve.domain.model.StoryboardRun;
 import io.github.mbero.mbve.domain.model.Video;
 import io.github.mbero.mbve.domain.model.VideoSnapshot;
 import io.github.mbero.mbve.domain.port.in.StoryboardUseCase;
-import io.github.mbero.mbve.domain.port.out.ScriptFailure;
 import io.github.mbero.mbve.domain.port.out.ScriptWriter;
 import io.github.mbero.mbve.domain.port.out.VideoStore;
 import java.time.Clock;
@@ -97,29 +96,9 @@ public class StoryboardService implements StoryboardUseCase {
     }
 
     private Video write(Video video, String noteText) {
-        String text = noteText == null ? "" : noteText.strip();
-        if (text.isEmpty()) {
-            return finish(video, Video.REFUSED, null, "the note has no text below its front matter");
-        }
-        if (text.length() > limits.maxNoteCharacters()) {
-            return finish(video, Video.REFUSED, null, "the note has " + text.length()
-                    + " characters, more than the limit of " + limits.maxNoteCharacters());
-        }
-        ScriptWriter.Answer answer;
-        try {
-            answer = writer.write(new ScriptWriter.Request(video.note(), text, video.lang(),
-                    StoryboardValidator.lengthOrDefault(video.length())));
-        } catch (ScriptFailure failure) {
-            return finish(video, Video.FAILED, null, failure.getMessage());
-        }
-        if (answer.refusal() != null) {
-            return finish(video, Video.REFUSED, null, answer.refusal());
-        }
-        StoryboardValidator.Result result = StoryboardValidator.validate(answer.tree(), video.lang(), video.length());
-        if (result.problem() != null) {
-            return finish(video, Video.REFUSED, null, "invalid storyboard: " + result.problem());
-        }
-        return finish(video, Video.SCRIPT_READY, result.storyboard(), null);
+        ScriptStep.Result result = ScriptStep.write(writer, limits.maxNoteCharacters(), video.note(), noteText,
+                video.lang(), video.length());
+        return finish(video, result.state(), result.storyboard(), result.reason());
     }
 
     private Video finish(Video video, String state, Storyboard storyboard, String reason) {

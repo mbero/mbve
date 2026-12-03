@@ -74,6 +74,15 @@ class StoryboardServiceTest {
     }
 
     @Test
+    void aSettingThatTheSnapshotSendsAsNullIsStoredAsEmpty() {
+        candidates.put("a.md", new VideoSnapshot.Candidate("a.md", 1, null, null, null, "Text."));
+        run();
+        Video video = store.all().get(0);
+        assertThat(video).extracting(Video::lang, Video::length, Video::voice).containsExactly("", "", "");
+        assertThat(requests.get(0).length()).isEqualTo("short");
+    }
+
+    @Test
     void theSameRevisionIsSkippedAndANewRevisionGetsANewVideo() {
         note("a.md", 1, "", "Text.");
         run();

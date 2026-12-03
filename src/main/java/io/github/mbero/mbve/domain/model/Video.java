@@ -22,8 +22,13 @@ public record Video(long id, String note, int revision, String state, String lan
 
     /** A new row for a candidate; the store gives it its id. */
     public static Video detected(VideoSnapshot.Candidate candidate, Instant now) {
-        return new Video(0, candidate.note(), candidate.revision(), DETECTED, candidate.lang(), candidate.length(),
-                candidate.voice(), null, null, now, now);
+        return new Video(0, candidate.note(), candidate.revision(), DETECTED, orEmpty(candidate.lang()),
+                orEmpty(candidate.length()), orEmpty(candidate.voice()), null, null, now, now);
+    }
+
+    /** mb2e sends a setting that a note does not have as null; the video keeps it as an empty text. */
+    private static String orEmpty(String value) {
+        return value == null ? "" : value;
     }
 
     /** The same video in a new state. */

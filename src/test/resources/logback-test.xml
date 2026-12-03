@@ -1,0 +1,16 @@
+<configuration>
+  <!-- Test logging: the step lines and warnings only. -->
+  <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+    <encoder>
+      <pattern>%d{HH:mm:ss.SSS} %-5level %logger{20} - %msg%n</pattern>
+    </encoder>
+  </appender>
+  <!-- The audit log of the embedded broker asks the JVM for the caller's Subject, which Java 25 refuses. -->
+  <logger name="org.apache.activemq.audit" level="OFF"/>
+  <logger name="org.apache.activemq" level="WARN"/>
+  <logger name="org.testcontainers" level="WARN"/>
+  <logger name="mbve.step" level="INFO"/>
+  <root level="WARN">
+    <appender-ref ref="CONSOLE"/>
+  </root>
+</configuration>
