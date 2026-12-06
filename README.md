@@ -12,7 +12,7 @@ It works in four steps:
 1. **You mark a note for a video.** Besides `blog-ready`, the note gets the tag `video-ready` and a `video.revision` number in its front matter.
 2. **mb2e hands the candidates over.** After each successful deployment, mb2e sends one message with every candidate to a queue. Only notes that are on the site leave mb2e.
 3. **mbve writes a storyboard.** Claude turns the note text into a storyboard: a list of scenes from a fixed catalog, each with its narration. mbve checks it and stores it.
-4. **mbve renders, narrates and uploads.** *(coming: P3–P5)* After your approval the scenes become an MP4 with your cloned voice, uploaded to YouTube as private.
+4. **mbve renders, narrates and uploads.** The scenes become an MP4 with captions (`mbve render` works now). *(coming: P4–P5)* After your approval the narration uses your cloned voice, and the video goes to YouTube as private.
 
 ```mermaid
 flowchart LR
@@ -26,7 +26,7 @@ flowchart LR
 
 A new video is made only when `video.revision` changes, never on every edit.
 
-> **Status:** early. The storyboard part works end to end: the queue listener, the `mbve storyboard` command, the Claude adapter and the store are built and tested. The renderer, the narration and the upload come next (P3–P5). See the [board](https://github.com/users/mbero/projects/9) and the epic [#1](https://github.com/mbero/mbve/issues/1).
+> **Status:** early. The storyboard part works end to end: the queue listener, the `mbve storyboard` command, the Claude adapter and the store are built and tested. `mbve render` draws a storyboard into a silent MP4 with captions. The approval, the narration and the upload come next (P4–P5). See the [board](https://github.com/users/mbero/projects/9) and the epic [#1](https://github.com/mbero/mbve/issues/1).
 
 ## Marking a note for a video
 
@@ -81,7 +81,8 @@ Every scene has its narration. The prompt allows only facts from the note. An in
 - JDK 25 and Maven 3.9+ (there is no Maven wrapper).
 - For real storyboards: an Anthropic API key.
 - For the server mode: a PostgreSQL 18 database, an ActiveMQ Artemis broker and a running mb2e that sends to it.
-- For the tests: Docker. The store and server tests start a PostgreSQL container (Testcontainers); the broker runs inside the test.
+- For `mbve render`: Node 20 or newer, the renderer dependency and its Chromium (`npm ci --prefix renderer`, then `node renderer/node_modules/playwright-core/cli.js install --only-shell chromium`), and ffmpeg on the `PATH` (a `--preview` needs no ffmpeg). The container image has all of them.
+- For the tests: Docker. The store and server tests start a PostgreSQL container (Testcontainers); the broker runs inside the test. The renderer test runs only where the renderer and Chromium are installed.
 
 ## Build
 
@@ -110,15 +111,33 @@ java -jar target/mbve.jar storyboard notes/ai/mcp.md --json   # prints {outcome,
 
 Exit codes: `0` a storyboard, `1` a failed call (try again), `2` a refused note, `64` a wrong command, `78` a missing or wrong setting.
 
-Run the service. It takes each snapshot of mb2e from the queue, writes the missing storyboards and stores them:
+Render a video. A storyboard file costs no API call; a note first gets its storyboard from Claude:
 
 ```bash
-cp .env.example .env      # then fill in the values
-set -a; . ./.env; set +a
-java -jar target/mbve.jar serve
+export MBVE_RENDERER_DIR=$PWD/renderer      # the image sets /opt/mbve/renderer
+java -jar target/mbve.jar render src/test/resources/video/sample-storyboard.json --preview   # one still per scene
+java -jar target/mbve.jar render src/test/resources/video/sample-storyboard.json             # sample-storyboard.mp4
+java -jar target/mbve.jar render notes/ai/mcp.md --out mcp.mp4                               # needs the API key
 ```
 
-The service has no web server yet. It logs one `step=` line per event on the logger `mbve.step`:
+Exit codes: `0` a video, `1` a failed render or call (try again), `2` a refusal (a missing Node, Chromium or ffmpeg is named), `64` a wrong command, `78` a missing or wrong setting. In the container, after `docker compose build`: `docker run --rm --read-only --tmpfs /tmp -v "$PWD/notes:/work" mbve:dev render /work/mcp.json`.
+
+Run the service. It takes each snapshot of mb2e from the queue, writes the missing storyboards and stores them. PostgreSQL and the Artemis broker run in the compose file of [mb2e](https://github.com/mbero/mb2e); start that one first. The mbve container joins its Docker network `mb2e` and reads the shared passwords from its secrets folder:
+
+```bash
+mkdir -p secrets && chmod 700 secrets
+printf '%s\n' "$YOUR_ANTHROPIC_KEY" > secrets/anthropic_api_key   # git-ignored
+echo "MB2E_SECRETS_DIR=/opt/mb2e/secrets" > .env                    # the secrets folder of the mb2e compose
+docker compose up -d --build
+docker compose logs -f mbve
+docker compose stop      # finishes the run in progress, at most 150 seconds
+```
+
+The container has a 512 MB memory limit and exits with code 143 after `docker compose stop`, the normal code of a JVM that received SIGTERM. Other `MBVE_*` settings (for example `MBVE_CLAUDE_MODEL`) go into the same `.env`.
+
+Without containers, export the variables of `.env.example` and run `java -jar target/mbve.jar serve`.
+
+The service has no web server and no health check yet. It logs one `step=` line per event on the logger `mbve.step`:
 
 | Line | When |
 |---|---|
@@ -146,12 +165,15 @@ Settings are `MBVE_*` variables (`.env.example`). Any other variable has no effe
 | `MBVE_QUEUE` | no | `mb2e.video.snapshots` | The queue that mb2e sends to. |
 | `MBVE_WORKSPACE` | no | `/var/lib/mbve` | The video files live in `<workspace>/videos/`. |
 | `MBVE_KEEP_FILES` | no | `20` | The newest videos that keep their files. |
+| `MBVE_RENDERER_DIR` | no | `/opt/mbve/renderer` | The folder of `render.mjs` and its installed dependency. |
+| `MBVE_RENDER_BUDGET_MINUTES` | no | `15` | A render that takes longer is stopped with its child processes, 1 to 120. |
 
 ## Safety nets
 
 - **Only public notes.** mbve never reads the vault; it gets the text of qualified notes from mb2e, or one note file you name.
 - **The key stays in the process.** The Anthropic key comes only from `MBVE_ANTHROPIC_API_KEY` or its `_FILE` twin. It never reaches a log line, a report or a child process.
 - **Cost caps.** A note over `MBVE_MAX_NOTE_CHARACTERS` (default 60000) is refused before any call, and each call has an output token cap (`MBVE_CLAUDE_MAX_OUTPUT_TOKENS`, default 8000).
+- **The renderer stays in its box.** It gets no `MBVE_*` variable, may load only local files, and is stopped with all its child processes after `MBVE_RENDER_BUDGET_MINUTES`.
 - **Bounded disk use.** Only the newest videos keep their files (`MBVE_KEEP_FILES`, default 20).
 - **No endless retries.** A malformed message is refused once. A run that fails (for example the database is down) comes back at most 5 times, then it is dropped and logged; the next snapshot of mb2e brings the same notes again.
 

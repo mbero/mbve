@@ -20,5 +20,16 @@ jobs:
           distribution: temurin
           java-version: "25"
           cache: maven
+      # The renderer test draws the sample storyboard with the real program, Chromium and ffmpeg.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: renderer/package-lock.json
+      - name: Install the renderer, Chromium and ffmpeg
+        run: |
+          npm ci --prefix renderer --no-audit --no-fund
+          node renderer/node_modules/playwright-core/cli.js install --with-deps --only-shell chromium
+          sudo apt-get install -y --no-install-recommends ffmpeg
       - name: Build and test
         run: mvn -q -B clean verify

@@ -2,7 +2,7 @@
 title: Architecture
 type: context
 status: draft
-updated: 2026-12-03
+updated: 2026-12-06
 sources:
   - src/main/java/io/github/mbero/mbve/domain/service/StoryboardService.java
   - src/main/java/io/github/mbero/mbve/domain/port/out/VideoStore.java
@@ -40,6 +40,10 @@ mb2e ──snapshot (JSON)──> Artemis queue ──> SnapshotListener ──>
 | `StoryboardCommand` | `mbve storyboard <note.md> [--json]`; no broker, no database | `adapter/in/cli/StoryboardCommand.java` |
 | `MbveEnvironment`, `Settings` | The `MBVE_*` allow-list; secrets hidden in every text form | `MbveEnvironment.java`, ADR 0006 |
 | `StepLog` | One `step=` line per event on the logger `mbve.step` | `adapter/in/log/StepLog.java` |
+| `RenderService` | Checks the renderer before any paid call, then renders a note, a storyboard file, or an approved video | `domain/service/RenderService.java` |
+| `NodeSceneRenderer`, `ProgramRunner` | Run `renderer/render.mjs` with a budget, a process-tree kill, masked output and no `MBVE_*` variable | `adapter/out/external/`, ADR 0011 |
+| `template/mbs-video/` | The five scene types, drawn frame by frame with `seek(scene, t)`, with the brand fonts | ADR 0010 |
+| `RenderCommand` | `mbve render <note.md\|storyboard.json> [--out <video.mp4>] [--preview]` | `adapter/in/cli/RenderCommand.java` |
 
 ## Layering
 
@@ -47,4 +51,5 @@ The layer rules of [`conventions.md`](conventions.md) apply. The domain never im
 
 ## Known debt
 
-- The service has no health endpoint and no container image yet; `GET /api/videos` comes with P5.
+- The service has no health endpoint, so the container has no health check; `GET /api/videos` comes with P5.
+- The server does not render yet: `RenderService.renderApproved` refuses every state but `approved`, and the approval comes with P5.

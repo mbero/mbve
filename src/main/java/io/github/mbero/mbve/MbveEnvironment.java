@@ -18,6 +18,7 @@ final class MbveEnvironment {
     static final String DEFAULT_MODEL = "claude-sonnet-5-5";
     static final String DEFAULT_QUEUE = "mb2e.video.snapshots";
     static final String DEFAULT_WORKSPACE = "/var/lib/mbve";
+    static final String DEFAULT_RENDERER_DIR = "/opt/mbve/renderer";
 
     private static final Pattern MODEL = Pattern.compile("^[a-z0-9][a-z0-9.-]{0,63}$");
     private static final Pattern DB_URL =
@@ -46,6 +47,13 @@ final class MbveEnvironment {
     static Settings cli(Map<String, String> environment, Function<Path, String> fileReader) {
         MbveEnvironment reader = new MbveEnvironment(environment, fileReader);
         return new Settings(reader.claude(), reader.maxNoteCharacters(), null);
+    }
+
+    /** The settings of the renderer: its folder and the time budget of one render in minutes. */
+    static Settings.Render render(Map<String, String> environment, Function<Path, String> fileReader) {
+        MbveEnvironment reader = new MbveEnvironment(environment, fileReader);
+        return new Settings.Render(Path.of(reader.absolute("MBVE_RENDERER_DIR", DEFAULT_RENDERER_DIR)),
+                Duration.ofMinutes(reader.number("MBVE_RENDER_BUDGET_MINUTES", 15, 1, 120)));
     }
 
     /** The settings of {@code mbve serve}: the CLI settings plus the database, the broker and the files. */

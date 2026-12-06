@@ -1,0 +1,68 @@
+/* The MBS. look: black and white, hard borders, offset shadows, a faint grid. One frame is 1920 x 1080. */
+:root { --mono: "Fira Code", monospace; --sans: "Inter", sans-serif; --line: 3px solid #fff; --shadow: 14px 14px 0 #444; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1920px; height: 1080px; background: #000; overflow: hidden; color: #fff; font-family: var(--sans); }
+.scene { position: absolute; inset: 0; display: none; }
+.scene.on { display: block; }
+.grid { position: absolute; inset: 0;
+  background-image: linear-gradient(#ffffff0d 1px, transparent 1px), linear-gradient(90deg, #ffffff0d 1px, transparent 1px);
+  background-size: 60px 60px; }
+.crumb { position: absolute; top: 56px; left: 64px; max-width: 1300px; font: 500 20px var(--mono); color: #888;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.logo { position: absolute; top: 48px; right: 64px; text-align: right; }
+.logo b { font: 900 46px/1 var(--sans); letter-spacing: -2px; }
+.logo span { display: block; font: 500 15px var(--mono); color: #aaa; margin-top: 6px; letter-spacing: 1px; }
+.heading { position: absolute; top: 130px; left: 110px; right: 110px; text-align: center; font-weight: 900;
+  line-height: 1.05; letter-spacing: -3px; overflow-wrap: anywhere; }
+.cap { position: absolute; bottom: 70px; left: 210px; right: 210px; display: flex; justify-content: center; }
+.cap span { font: 500 34px/1.35 var(--sans); background: #000; border: var(--line); padding: 14px 28px; text-align: center;
+  overflow-wrap: anywhere; }
+.prog { position: absolute; bottom: 0; left: 0; height: 8px; background: #fff; }
+.dim { color: #777; }
+.inv { background: #fff; color: #000; }
+
+/* terminal */
+.term { position: absolute; left: 260px; width: 1400px; border: var(--line); background: #0a0a0a; box-shadow: var(--shadow); }
+.term .bar { height: 58px; border-bottom: var(--line); display: flex; align-items: center; padding: 0 22px; gap: 14px;
+  font: 600 22px var(--mono); }
+.term .bar i { width: 18px; height: 18px; border: var(--line); display: inline-block; }
+.term pre { font-family: var(--mono); font-weight: 500; line-height: 1.5; padding: 28px 40px; white-space: pre; overflow: hidden; }
+.cursor { display: inline-block; width: 0.6em; height: 1.1em; background: #fff; vertical-align: text-bottom; }
+
+/* flow */
+.step { position: absolute; display: flex; align-items: center; justify-content: center; border: var(--line);
+  background: #0a0a0a; box-shadow: 10px 10px 0 #444; font-family: var(--mono); font-weight: 700; text-align: center;
+  padding: 18px; overflow-wrap: anywhere; }
+.step.inv { background: #fff; color: #000; }
+.step b { position: absolute; top: -20px; left: 14px; background: #000; color: #aaa; padding: 0 8px; font: 600 20px var(--mono); }
+svg.lines { position: absolute; inset: 0; }
+
+/* tool-call */
+.panel { position: absolute; top: 330px; width: 720px; height: 460px; border: var(--line); background: #0a0a0a;
+  box-shadow: var(--shadow); }
+.panel.answer { border-style: dashed; box-shadow: none; }
+.panel h3 { display: flex; align-items: center; gap: 18px; height: 70px; padding: 0 26px; border-bottom: var(--line);
+  font: 800 24px var(--mono); letter-spacing: 1px; color: #aaa; }
+.panel.answer h3 { border-bottom-style: dashed; }
+.panel h3 .tool { font: 700 26px var(--mono); color: #000; background: #fff; padding: 2px 12px; letter-spacing: 0;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 520px; }
+.panel pre { font-family: var(--mono); font-weight: 500; line-height: 1.45; padding: 22px 26px; white-space: pre-wrap;
+  overflow-wrap: anywhere; overflow: hidden; height: 386px; }
+.label { position: absolute; font: 500 22px var(--mono); color: #aaa; }
+
+/* compare-table */
+table.cmp { position: absolute; left: 200px; top: 320px; width: 1520px; border-collapse: collapse; font-family: var(--mono);
+  font-weight: 500; background: #0a0a0a; box-shadow: var(--shadow); table-layout: fixed; }
+table.cmp td, table.cmp th { border: var(--line); text-align: left; overflow-wrap: anywhere; }
+table.cmp th { font-weight: 800; background: #111; }
+table.cmp th.out { background: #fff; color: #000; }
+table.cmp td:first-child { color: #aaa; font-weight: 700; }
+table.cmp tr.hit td { background: #fff; color: #000; font-weight: 800; }
+
+/* quote */
+.quote { position: absolute; left: 260px; width: 1400px; border: var(--line); background: #0a0a0a; box-shadow: var(--shadow);
+  padding: 70px 80px 56px; }
+.quote .mark { position: absolute; top: -40px; left: 56px; width: 80px; height: 80px; background: #fff; color: #000;
+  font: 900 96px/120px var(--sans); text-align: center; overflow: hidden; }
+.quote p { font-weight: 800; line-height: 1.2; letter-spacing: -1px; overflow-wrap: anywhere; }
+.quote cite { display: block; margin-top: 30px; font: 500 26px var(--mono); font-style: normal; color: #aaa; }

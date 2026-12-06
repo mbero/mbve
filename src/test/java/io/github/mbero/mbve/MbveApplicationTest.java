@@ -29,7 +29,9 @@ class MbveApplicationTest {
     @Test
     void anUnknownCommandPrintsTheUsage() {
         for (String[] args : new String[][] {{}, {"render"}, {"storyboard"}, {"storyboard", "a.md", "--yaml"},
-                {"storyboard", "--json"}, {"serve", "now"}}) {
+                {"storyboard", "--json"}, {"serve", "now"}, {"render", "--preview"}, {"render", "a.json", "--yaml"},
+                {"render", "a.json", "--out"}, {"render", "a.json", "--preview", "--preview"},
+                {"render", "a.json", "--out", "a.mp4", "--out", "b.mp4"}}) {
             err.reset();
             assertThat(run(Map.of(), args)).as(String.join(" ", args)).isEqualTo(MbveApplication.USAGE);
             assertThat(err.toString(StandardCharsets.UTF_8)).startsWith(MbveApplication.USAGE_TEXT);
@@ -41,6 +43,24 @@ class MbveApplicationTest {
         assertThat(run(Map.of(), "storyboard", "a.md")).isEqualTo(MbveApplication.CONFIG);
         assertThat(run(Map.of("MBVE_ANTHROPIC_API_KEY", "k"), "serve")).isEqualTo(MbveApplication.CONFIG);
         assertThat(err.toString(StandardCharsets.UTF_8)).contains("mbve: Required variable is missing: MBVE_DB_URL");
+    }
+
+    @Test
+    void theRenderCommandOfANoteNeedsTheKeyAndAStoryboardFileDoesNot() throws Exception {
+        assertThat(run(Map.of(), "render", "a.md")).isEqualTo(MbveApplication.CONFIG);
+        assertThat(run(Map.of("MBVE_RENDER_BUDGET_MINUTES", "0"), "render", "a.json")).isEqualTo(MbveApplication.CONFIG);
+        Path board = dir.resolve("mcp.json");
+        try (var sample = getClass().getResourceAsStream("/video/sample-storyboard.json")) {
+            Files.copy(sample, board);
+        }
+        Map<String, String> nowhere = Map.of("MBVE_RENDERER_DIR", dir.resolve("nowhere").toString());
+        assertThat(run(nowhere, "render", board.toString(), "--preview")).isEqualTo(2);
+        assertThat(err.toString(StandardCharsets.UTF_8)).contains("refused: The renderer program is missing");
+        Path note = Files.writeString(dir.resolve("mcp.md"), "---\nvideo.revision: 1\n---\nText.\n");
+        Map<String, String> withKey = Map.of("MBVE_ANTHROPIC_API_KEY", "k", "MBVE_RENDERER_DIR",
+                dir.resolve("nowhere").toString());
+        // The renderer is checked first, so the missing program costs no storyboard call to the unreachable API.
+        assertThat(run(withKey, "render", note.toString(), "--out", dir.resolve("v.mp4").toString())).isEqualTo(2);
     }
 
     @Test

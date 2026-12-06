@@ -19,6 +19,8 @@ public record Video(long id, String note, int revision, String state, String lan
     public static final String FAILED = "failed";
     /** The note lost the site tag or the video tag; no new work starts for it. */
     public static final String WITHDRAWN = "withdrawn";
+    /** The owner approved the storyboard; only now may a paid narration or a render start. */
+    public static final String APPROVED = "approved";
 
     /** A new row for a candidate; the store gives it its id. */
     public static Video detected(VideoSnapshot.Candidate candidate, Instant now) {

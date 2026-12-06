@@ -9,3 +9,8 @@ target/
 # Local Claude Code settings; the shared slash commands stay tracked
 .claude/*
 !.claude/commands/
+# The key and password files of the compose secrets.
+secrets/
+
+# The renderer dependency; npm ci installs it from renderer/package-lock.json.
+renderer/node_modules/

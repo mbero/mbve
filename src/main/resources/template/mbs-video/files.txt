@@ -1,0 +1,10 @@
+fonts.css
+fonts/fira-code-latin-ext-wght-normal.woff2
+fonts/fira-code-latin-wght-normal.woff2
+fonts/inter-latin-ext-wght-normal.woff2
+fonts/inter-latin-wght-normal.woff2
+fonts/OFL-FiraCode.txt
+fonts/OFL-Inter.txt
+index.html
+scenes.js
+video.css

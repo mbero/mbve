@@ -1,0 +1,160 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><style>
+  :root { --mono: "Fira Code", "DejaVu Sans Mono", monospace; --sans: "Inter", sans-serif; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1920px; height: 1080px; background: #000; overflow: hidden; color: #fff; font-family: var(--sans); }
+  .stage { position: absolute; inset: 0; display: none; }
+  .stage.on { display: block; }
+  /* background grid, brutalist */
+  .grid { position: absolute; inset: 0;
+    background-image: linear-gradient(#ffffff0d 1px, transparent 1px), linear-gradient(90deg, #ffffff0d 1px, transparent 1px);
+    background-size: 60px 60px; }
+  .logo { position: absolute; top: 48px; right: 64px; text-align: right; }
+  .logo b { font: 900 46px/1 var(--sans); letter-spacing: -2px; }
+  .logo span { display: block; font: 500 15px var(--mono); color: #aaa; margin-top: 6px; letter-spacing: 1px; }
+  .crumb { position: absolute; top: 56px; left: 64px; font: 500 20px var(--mono); color: #888; }
+  .title { position: absolute; top: 130px; left: 0; right: 0; text-align: center; font: 900 92px/1.05 var(--sans); letter-spacing: -3px; }
+  .hl { background: #fff; color: #000; padding: 0 18px; display: inline-block; }
+  .cap { position: absolute; bottom: 70px; left: 50%; transform: translateX(-50%); font: 500 34px/1.35 var(--sans);
+    background: #000; border: 2px solid #fff; padding: 14px 28px; max-width: 1500px; text-align: center; }
+  .prog { position: absolute; bottom: 0; left: 0; height: 8px; background: #fff; }
+  /* terminal */
+  .term { position: absolute; left: 360px; top: 330px; width: 1200px; height: 420px; border: 3px solid #fff; background: #0a0a0a; box-shadow: 14px 14px 0 #444; }
+  .term .bar { height: 58px; border-bottom: 3px solid #fff; display: flex; align-items: center; padding: 0 22px; gap: 14px; font: 600 22px var(--mono); }
+  .term .bar i { width: 18px; height: 18px; border: 3px solid #fff; display: inline-block; }
+  .term pre { font: 500 38px/1.55 var(--mono); padding: 30px 40px; white-space: pre; }
+  .dim { color: #777; }
+  .tag { display: inline-block; border: 3px solid #fff; padding: 0 14px; margin-right: 22px; font-weight: 700; min-width: 140px; text-align: center; }
+  /* scene 2 */
+  .panel { position: absolute; top: 330px; width: 780px; height: 470px; border: 3px solid #fff; background: #0a0a0a; box-shadow: 14px 14px 0 #444; }
+  .panel h3 { font: 800 34px var(--mono); padding: 22px 30px; border-bottom: 3px solid #fff; display: flex; justify-content: space-between; }
+  .panel h3 small { font: 500 22px var(--mono); color: #aaa; align-self: center; }
+  .node { position: absolute; border: 3px solid #fff; font: 700 22px var(--mono); padding: 12px 16px; background: #000; text-align: center; }
+  .node.inv { background: #fff; color: #000; }
+  .stagebox { position: absolute; border: 3px dashed #fff; }
+  .stagebox em { position: absolute; top: -18px; left: 16px; background: #0a0a0a; padding: 0 10px; font: 600 20px var(--mono); font-style: normal; color: #ccc; }
+  /* scene 3 table */
+  table { position: absolute; left: 260px; top: 340px; width: 1400px; border-collapse: collapse; font: 500 32px var(--mono); background: #0a0a0a; box-shadow: 14px 14px 0 #444; }
+  td, th { border: 3px solid #fff; padding: 18px 26px; text-align: left; }
+  th { font-weight: 800; background: #111; }
+  th.out { background: #fff; color: #000; }
+  .hit td { background: #fff; color: #000; font-weight: 800; }
+</style></head><body><style>
+  .box { position:absolute; border:3px solid #fff; background:#0a0a0a; font:700 30px var(--mono); padding:20px 26px; text-align:center; box-shadow:10px 10px 0 #444; }
+  .box.inv { background:#fff; color:#000; }
+  .box small { display:block; font:500 20px var(--mono); color:#999; margin-top:6px; }
+  .box.inv small { color:#444; }
+  .chip { position:absolute; border:3px solid #fff; font:600 24px var(--mono); padding:8px 16px; background:#000; }
+  .blob { position:absolute; background:#fff; color:#000; font:600 18px/1.25 var(--mono); padding:12px; overflow:hidden; border:3px solid #fff; }
+  .lbl { position:absolute; font:500 22px var(--mono); color:#aaa; }
+  svg.lines { position:absolute; inset:0; }
+  .menu { position:absolute; border:3px solid #fff; background:#0a0a0a; box-shadow:10px 10px 0 #444; font:500 26px/1.9 var(--mono); padding:14px 24px; }
+  .menu b { display:block; font:800 22px var(--mono); color:#999; letter-spacing:1px; }
+  .menu .sel { background:#fff; color:#000; padding:0 8px; margin:0 -8px; }
+  .bubble { position:absolute; border:3px dashed #fff; font:500 26px var(--mono); padding:12px 20px; background:#000; }
+  table.cmp { left:200px; top:320px; width:1520px; font-size:28px; }
+  table.cmp td, table.cmp th { padding:15px 24px; }
+  table.cmp td:first-child { color:#aaa; font-weight:700; }
+</style>
+
+<!-- S0: hook from the note itself -->
+<div class="stage" id="s0">
+  <div class="grid"></div><div class="crumb">~/knowledge-hub/ai/mcp-vs-api</div>
+  <div class="logo"><b>MBS.</b><span>KNOWLEDGE HUB</span></div>
+  <div class="title" id="s0t">API <span class="hl">pushes</span> · MCP <span class="hl">pulls</span></div>
+  <div class="term" id="s0term"><div class="bar"><i></i><i></i><i></i>&nbsp;zsh</div><pre id="s0pre"></pre></div>
+  <div class="cap" id="s0cap"></div><div class="prog" id="s0prog"></div>
+</div>
+
+<!-- S1: push model -->
+<div class="stage" id="s1">
+  <div class="grid"></div><div class="crumb">~/knowledge-hub/ai/mcp-vs-api</div>
+  <div class="logo"><b>MBS.</b><span>KNOWLEDGE HUB</span></div>
+  <div class="title" id="s1t">Traditional API: <span class="hl">push</span> it all</div>
+  <svg class="lines" width="1920" height="1080"><path id="s1path" d="M480 470 H700 M480 600 H700 M480 730 H700 M1010 600 H1330" stroke="#fff" stroke-width="4" fill="none"/></svg>
+  <div class="chip" id="s1a" style="left:250px;top:445px;width:230px">logs.txt</div>
+  <div class="chip" id="s1b" style="left:250px;top:575px;width:230px">SQL</div>
+  <div class="chip" id="s1c" style="left:250px;top:705px;width:230px">Jira</div>
+  <div class="box" id="s1app" style="left:700px;top:430px;width:310px;height:340px">Your app<small>fetch·format·paste</small></div>
+  <div class="blob" id="s1blob" style="left:735px;top:560px;width:240px;height:0"></div>
+  <div class="box inv" id="s1llm" style="left:1330px;top:530px;width:320px">Cloud LLM<small>REST API</small></div>
+  <div class="lbl" id="s1n" style="left:1240px;top:700px">+1 source = +1 custom integration</div>
+  <div class="cap" id="s1cap"></div><div class="prog" id="s1prog"></div>
+</div>
+
+<!-- S2: pull model -->
+<div class="stage" id="s2">
+  <div class="grid"></div><div class="crumb">~/knowledge-hub/ai/mcp-vs-api</div>
+  <div class="logo"><b>MBS.</b><span>KNOWLEDGE HUB</span></div>
+  <div class="title" id="s2t">MCP: the model <span class="hl">asks</span></div>
+  <svg class="lines" width="1920" height="1080">
+    <path id="s2req" d="M820 520 H1180" stroke="#fff" stroke-width="4" fill="none"/>
+    <path id="s2res" d="M1180 640 H820" stroke="#fff" stroke-width="4" stroke-dasharray="10 10" fill="none"/>
+  </svg>
+  <div class="menu" id="s2menu" style="left:170px;top:360px;width:560px"><b>TOOLS MENU</b>
+    <div id="m0">search_files()</div><div id="m1">query_db()</div><div id="m2">get_issue()</div></div>
+  <div class="bubble" id="s2think" style="left:170px;top:700px">“I need to search files.”</div>
+  <div class="lbl" id="s2rl" style="left:870px;top:470px">call search_files</div>
+  <div class="box" id="s2srv" style="left:1180px;top:440px;width:420px;height:260px">MCP server<small>runs locally</small><div style="margin-top:26px;display:flex;gap:12px;justify-content:center;font:600 20px var(--mono)"><span style="border:2px solid #fff;padding:4px 10px">files</span><span style="border:2px solid #fff;padding:4px 10px">postgres</span><span style="border:2px solid #fff;padding:4px 10px">jira</span></div></div>
+  <div class="blob" id="s2snip" style="left:880px;top:662px;width:250px;height:60px;font-size:24px;text-align:center;line-height:30px">3 lines ✓</div>
+  <div class="lbl" id="s2n" style="left:1180px;top:740px">write once · works with any client</div>
+  <div class="cap" id="s2cap"></div><div class="prog" id="s2prog"></div>
+</div>
+
+<!-- S3: comparison -->
+<div class="stage" id="s3">
+  <div class="grid"></div><div class="crumb">~/knowledge-hub/ai/mcp-vs-api</div>
+  <div class="logo"><b>MBS.</b><span>KNOWLEDGE HUB</span></div>
+  <div class="title" id="s3t">A pipe vs a <span class="hl">plugin system</span></div>
+  <table class="cmp" id="tbl">
+    <tr><th></th><th>Traditional API</th><th class="out">MCP server</th></tr>
+    <tr><td>Data flow</td><td>app pushes into prompt</td><td>model asks for it</td></tr>
+    <tr><td>Scalability</td><td>custom code per source</td><td>plug &amp; play</td></tr>
+    <tr><td>Security</td><td>big batches “just in case”</td><td>only needed snippets</td></tr>
+    <tr><td>Architecture</td><td>tightly coupled</td><td>servers isolate resources</td></tr>
+  </table>
+  <div class="cap" id="s3cap"></div><div class="prog" id="s3prog"></div>
+</div>
+
+<script>
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), p=(t,a,b)=>clamp((t-a)/(b-a)), ease=x=>1-Math.pow(1-x,3), $=id=>document.getElementById(id);
+function enter(el,t,a,dur=0.5,dy=30){const k=ease(p(t,a,a+dur)); el.style.opacity=k; el.style.filter=`blur(${(1-k)*14}px)`;
+  const b=el.dataset.base??(el.dataset.base=el.style.transform||''); el.style.transform=`${b} translateY(${(1-k)*dy}px)`;}
+function draw(id,t,a,b){const e=$(id),L=e.getTotalLength(); e.style.strokeDasharray=L; e.style.strokeDashoffset=L*(1-ease(p(t,a,b)));}
+function caption(id,t,lines){let s='';for(const[a,x]of lines)if(t>=a)s=x;$(id).textContent=s;$(id).style.display=s?'block':'none';}
+const type=(s,t,a,cps=24)=>s.slice(0,Math.floor(Math.max(0,t-a)*cps));
+
+// ---- SCRIPT: generated from AI/MCP_VS_API_ENG.md (narration = captions) ----
+const DUR=[7,9,9,9];
+const CAPS=[
+ [[0.4,'Two ways to give an AI model access to your data.'],[3.6,'A traditional API, and the Model Context Protocol.']],
+ [[0.4,'With a traditional API, your app does all the work.'],[2.6,'It fetches logs, SQL rows and tickets, and pastes them into the prompt…'],[5.4,'…then ships one giant payload to the cloud.'],[7.2,'Every new source means another custom integration.']],
+ [[0.4,'MCP flips it. The model gets a menu of tools.'],[2.8,'It decides what it needs, and calls the MCP server.'],[5.2,'The server runs the action and returns only the result.'],[7.0,'Write a server once, and it works with any MCP client.']],
+ [[0.4,'Side by side, the difference is clear.'],[6.4,'An API is a pipe for text you gathered. MCP is a plug-and-play plugin system.']]];
+
+const scenes=[
+ t=>{ enter($('s0t'),t,0.2,0.6); enter($('s0term'),t,0.6,0.6,40);
+   const cmd='head -n 9 AI/MCP_VS_API_ENG.md';
+   let o=`<span class="dim">marcin@mbs:~/kh$</span> ${type(cmd,t,1.1)}${t<2.5&&Math.floor(t*2)%2?'█':''}`;
+   const L=['<span class="dim">---</span>','title: "MCP Server vs. Traditional API"','tags: [AI, MCP, API, LLM, <span class="hl" style="padding:0 8px">blog-ready</span>]','<span class="dim">---</span>'];
+   L.forEach((l,i)=>{const a=2.6+i*0.3; if(t>=a){const k=ease(p(t,a,a+0.3)); o+=`\n<span style="opacity:${k}">${l}</span>`;}});
+   $('s0pre').innerHTML=o; },
+ t=>{ enter($('s1t'),t,0.2,0.6); ['s1a','s1b','s1c'].forEach((id,i)=>enter($(id),t,0.8+i*0.25,0.4,20));
+   enter($('s1app'),t,1.4,0.5,20); draw('s1path',t,2.6,4.6);
+   const h=ease(p(t,3.0,5.4))*190; const blob=$('s1blob'); blob.style.height=h+'px'; blob.style.top=(750-h)+'px'; blob.style.opacity=h>4?1:0;
+   blob.innerHTML='ERROR 12:01 timeout…<br>id|user|total|…<br>PROJ-42 login bug…<br>ERROR 12:02 retry…<br>id|user|total|…<br>PROJ-43 …';
+   enter($('s1llm'),t,5.2,0.5,20); enter($('s1n'),t,7.2,0.5,10);
+   // payload flies to cloud
+   if(t>5.6){const k=ease(p(t,5.6,6.6)); blob.style.transform=`translateX(${k*600}px) scale(${1-k*0.5})`; blob.style.opacity=1-k*0.9;} else blob.style.transform=''; },
+ t=>{ enter($('s2t'),t,0.2,0.6); enter($('s2menu'),t,0.8,0.6,30);
+   ['m0','m1','m2'].forEach((id,i)=>{enter($(id),t,1.2+i*0.25,0.4,10); $(id).classList.toggle('sel',i===0&&t>=3.0);});
+   enter($('s2think'),t,2.6,0.5,10); enter($('s2srv'),t,1.6,0.5,20);
+   draw('s2req',t,3.4,4.4); enter($('s2rl'),t,3.6,0.4,10);
+   draw('s2res',t,5.2,6.2); enter($('s2snip'),t,5.6,0.4,10); enter($('s2n'),t,7.0,0.5,10); },
+ t=>{ enter($('s3t'),t,0.2,0.6); enter($('tbl'),t,0.6,0.6,40); const R=[...$('tbl').rows];
+   R.slice(1).forEach((r,i)=>enter(r,t,1.2+i*0.3,0.4,0)); R.forEach(r=>r.classList.remove('hit'));
+   [[2.8,1],[3.7,2],[4.6,3],[5.5,4]].forEach(([a,i])=>{ if(t>=a && t<a+0.9) R[i].classList.add('hit'); }); }];
+
+window.seek=(s,t)=>{document.querySelectorAll('.stage').forEach((e,i)=>e.classList.toggle('on',i===s)); scenes[s](t); caption('s'+s+'cap',t,CAPS[s]);
+  $('s'+s+'prog').style.width=(100*t/DUR[s])+'%'; $('s'+s).style.opacity=1-p(t,DUR[s]-0.4,DUR[s]);}; window.DUR=DUR;
+</script>
+</body></html>

@@ -1,0 +1,11 @@
+{
+  "name": "mbve-renderer",
+  "private": true,
+  "description": "Draws the scene template frame by frame in Chromium and encodes the frames with ffmpeg.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "playwright-core": "1.65.2"
+  }
+}

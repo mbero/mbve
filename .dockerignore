@@ -1,0 +1,18 @@
+target/
+.git/
+.idea/
+.vscode/
+docs/
+.agents/
+.claude/
+.github/
+bootstrap/
+profiles/
+.env
+.env.local
+*.iml
+.DS_Store
+# The password files of the compose secrets.
+secrets/
+# The renderer installs its dependency from the lock file.
+renderer/node_modules/

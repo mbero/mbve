@@ -2,7 +2,7 @@
 title: Session history
 type: context
 status: current
-updated: 2026-12-02
+updated: 2026-12-06
 sources: []
 tags: [meta, sessions]
 ---
@@ -27,6 +27,13 @@ Procedure: [`.agents/procedures/session-handoff.md`](../../.agents/procedures/se
 6. **Keep ten entries here.** Older entries move to `archive/YYYY.md`.
 
 ---
+
+## 2026-12-06 — Session 3: the image, the compose file and the renderer (P3 S01–S06)
+
+- **Done:** the image and compose file that join the network `mb2e` (ADR 0009, commit 4870a07, not pushed). The scene template `template/mbs-video/` with five scene types, deterministic `seek(scene, t)` and the Inter and Fira Code fonts (ADR 0010). `renderer/render.mjs` (Playwright, Chromium headless shell, ffmpeg) behind `SceneRenderer`/`NodeSceneRenderer` with a budget, a process-tree kill and masked output (ADR 0011). `mbve render <note.md|storyboard.json> [--out] [--preview]`. Node, Chromium and ffmpeg in the image (ADR 0012). The prototype is in `docs/assets/prototype/`.
+- **Measured:** the 5-scene sample (45.9 s) rendered in 52 s in the container, peak 784 MiB; the compose limit went from 512 MB to 1 GB; the image is about 1.6 GB.
+- **Dead ends:** with `HOME` set to the work folder, Playwright looked for Chromium in that folder; only Chromium gets the work home now (`--home`). `chromium.executablePath()` names the full browser, not the headless shell; the check now starts the browser once. A missing font file rejects `document.fonts.load` with a NetworkError; `Promise.allSettled` turns it into the "font did not load" refusal. ffmpeg kept the JPEG full range (`yuvj420p`) until `scale=in_range=full:out_range=tv`.
+- **Open (owner):** highlighted word in headings, fan-in `flow`, the prototype MP4 in git or LFS, whether the host memory is enough for a render (mbero/mbve#3); the server renders only after the approval (P5).
 
 ## 2026-12-03 — Session 2: the listener, the CLI and the allow-list (P2 S05–S07)
 

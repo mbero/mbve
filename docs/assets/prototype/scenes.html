@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8">
+<style>
+  :root { --mono: "Fira Code", "DejaVu Sans Mono", monospace; --sans: "Inter", sans-serif; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1920px; height: 1080px; background: #000; overflow: hidden; color: #fff; font-family: var(--sans); }
+  .stage { position: absolute; inset: 0; display: none; }
+  .stage.on { display: block; }
+  /* background grid, brutalist */
+  .grid { position: absolute; inset: 0;
+    background-image: linear-gradient(#ffffff0d 1px, transparent 1px), linear-gradient(90deg, #ffffff0d 1px, transparent 1px);
+    background-size: 60px 60px; }
+  .logo { position: absolute; top: 48px; right: 64px; text-align: right; }
+  .logo b { font: 900 46px/1 var(--sans); letter-spacing: -2px; }
+  .logo span { display: block; font: 500 15px var(--mono); color: #aaa; margin-top: 6px; letter-spacing: 1px; }
+  .crumb { position: absolute; top: 56px; left: 64px; font: 500 20px var(--mono); color: #888; }
+  .title { position: absolute; top: 130px; left: 0; right: 0; text-align: center; font: 900 92px/1.05 var(--sans); letter-spacing: -3px; }
+  .hl { background: #fff; color: #000; padding: 0 18px; display: inline-block; }
+  .cap { position: absolute; bottom: 70px; left: 50%; transform: translateX(-50%); font: 500 34px/1.35 var(--sans);
+    background: #000; border: 2px solid #fff; padding: 14px 28px; max-width: 1500px; text-align: center; }
+  .prog { position: absolute; bottom: 0; left: 0; height: 8px; background: #fff; }
+  /* terminal */
+  .term { position: absolute; left: 360px; top: 330px; width: 1200px; height: 420px; border: 3px solid #fff; background: #0a0a0a; box-shadow: 14px 14px 0 #444; }
+  .term .bar { height: 58px; border-bottom: 3px solid #fff; display: flex; align-items: center; padding: 0 22px; gap: 14px; font: 600 22px var(--mono); }
+  .term .bar i { width: 18px; height: 18px; border: 3px solid #fff; display: inline-block; }
+  .term pre { font: 500 38px/1.55 var(--mono); padding: 30px 40px; white-space: pre; }
+  .dim { color: #777; }
+  .tag { display: inline-block; border: 3px solid #fff; padding: 0 14px; margin-right: 22px; font-weight: 700; min-width: 140px; text-align: center; }
+  /* scene 2 */
+  .panel { position: absolute; top: 330px; width: 780px; height: 470px; border: 3px solid #fff; background: #0a0a0a; box-shadow: 14px 14px 0 #444; }
+  .panel h3 { font: 800 34px var(--mono); padding: 22px 30px; border-bottom: 3px solid #fff; display: flex; justify-content: space-between; }
+  .panel h3 small { font: 500 22px var(--mono); color: #aaa; align-self: center; }
+  .node { position: absolute; border: 3px solid #fff; font: 700 22px var(--mono); padding: 12px 16px; background: #000; text-align: center; }
+  .node.inv { background: #fff; color: #000; }
+  .stagebox { position: absolute; border: 3px dashed #fff; }
+  .stagebox em { position: absolute; top: -18px; left: 16px; background: #0a0a0a; padding: 0 10px; font: 600 20px var(--mono); font-style: normal; color: #ccc; }
+  /* scene 3 table */
+  table { position: absolute; left: 260px; top: 340px; width: 1400px; border-collapse: collapse; font: 500 32px var(--mono); background: #0a0a0a; box-shadow: 14px 14px 0 #444; }
+  td, th { border: 3px solid #fff; padding: 18px 26px; text-align: left; }
+  th { font-weight: 800; background: #111; }
+  th.out { background: #fff; color: #000; }
+  .hit td { background: #fff; color: #000; font-weight: 800; }
+</style></head>
+<body>
+
+<!-- SCENE 1 -->
+<div class="stage" id="s0">
+  <div class="grid"></div>
+  <div class="crumb">~/knowledge-hub/flowable</div>
+  <div class="logo"><b>MBS.</b><span>KNOWLEDGE HUB</span></div>
+  <div class="title" id="s0t">Jeden silnik? <span class="hl">Trzy standardy.</span></div>
+  <div class="term" id="s0term">
+    <div class="bar"><i></i><i></i><i></i>&nbsp;bash</div>
+    <pre id="s0pre"></pre>
+  </div>
+  <div class="cap" id="s0cap"></div>
+  <div class="prog" id="s0prog"></div>
+</div>
+
+<!-- SCENE 2 -->
+<div class="stage" id="s1">
+  <div class="grid"></div>
+  <div class="crumb">~/knowledge-hub/flowable</div>
+  <div class="logo"><b>MBS.</b><span>KNOWLEDGE HUB</span></div>
+  <div class="title" id="s1t"><span class="hl">BPMN</span> to ścieżka. <span class="hl">CMMN</span> to sprawa.</div>
+
+  <div class="panel" id="pL" style="left:150px">
+    <h3>BPMN <small>proces</small></h3>
+    <svg width="780" height="390" style="position:absolute;top:80px;left:0">
+      <path id="bp" d="M95 180 H220 M340 180 H430 M520 180 H640" stroke="#fff" stroke-width="4" fill="none"/>
+    </svg>
+    <div class="node" id="b0" style="left:40px;top:225px;width:70px;height:70px;border-radius:50%;padding:0"></div>
+    <div class="node" id="b1" style="left:220px;top:220px;width:120px">Wniosek</div>
+    <div class="node" id="b2" style="left:440px;top:218px;width:76px;height:76px;transform:rotate(45deg);padding:0"></div>
+    <div class="node inv" id="b3" style="left:640px;top:225px;width:70px;height:70px;border-radius:50%;padding:0"></div>
+    <div class="node" id="b4" style="left:120px;top:360px;width:540px;border:none;background:transparent;color:#aaa;font-weight:500">krok po kroku · z góry znana kolejność</div>
+  </div>
+
+  <div class="panel" id="pR" style="left:990px">
+    <h3>CMMN <small>sprawa</small></h3>
+    <div class="stagebox" id="c0" style="left:40px;top:120px;width:700px;height:240px"><em>Etap: Weryfikacja</em></div>
+    <div class="node" id="c1" style="left:80px;top:170px">Sprawdź dokumenty</div>
+    <div class="node" id="c2" style="left:420px;top:170px">Zadzwoń do klienta</div>
+    <div class="node" id="c3" style="left:80px;top:270px">Poproś o skan</div>
+    <div class="node inv" id="c4" style="left:420px;top:270px">Eskaluj?</div>
+    <div class="node" id="c5" style="left:120px;top:385px;width:560px;border:none;background:transparent;color:#aaa;font-weight:500">zadania na żądanie · decyduje człowiek</div>
+  </div>
+  <div class="cap" id="s1cap"></div>
+  <div class="prog" id="s1prog"></div>
+</div>
+
+<!-- SCENE 3 -->
+<div class="stage" id="s2">
+  <div class="grid"></div>
+  <div class="crumb">~/knowledge-hub/flowable</div>
+  <div class="logo"><b>MBS.</b><span>KNOWLEDGE HUB</span></div>
+  <div class="title" id="s2t"><span class="hl">DMN</span> wyciąga reguły z procesu</div>
+  <table id="tbl">
+    <tr><th>kwota</th><th>klient</th><th class="out">decyzja</th></tr>
+    <tr><td>&lt; 10 000</td><td>dowolny</td><td>auto-akceptacja</td></tr>
+    <tr><td>≥ 10 000</td><td>stały</td><td>akceptacja</td></tr>
+    <tr><td>≥ 10 000</td><td>nowy</td><td>weryfikacja ręczna</td></tr>
+  </table>
+  <div class="cap" id="s2cap"></div>
+  <div class="prog" id="s2prog"></div>
+</div>
+
+<script>
+const clamp = (x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const p = (t,a,b)=>clamp((t-a)/(b-a));
+const ease = x=>1-Math.pow(1-x,3);
+const $ = id=>document.getElementById(id);
+function enter(el, t, a, dur=0.5, dy=30){ const k=ease(p(t,a,a+dur));
+  el.style.opacity=k; el.style.filter=`blur(${(1-k)*14}px)`;
+  const base = el.dataset.base ?? (el.dataset.base = el.style.transform || '');
+  el.style.transform = `${base} translateY(${(1-k)*dy}px)`; }
+function caption(id, t, lines){ let txt=''; for(const [a,s] of lines) if(t>=a) txt=s; $(id).textContent=txt; $(id).style.display=txt?'block':'none'; }
+function type(s, t, a, cps=22){ return s.slice(0, Math.floor(Math.max(0,t-a)*cps)); }
+
+const DUR=[7,8,8];
+const scenes=[
+ (t)=>{
+   enter($('s0t'),t,0.2,0.6);
+   enter($('s0term'),t,0.6,0.6,40);
+   const cmd='flowable engines --list';
+   let out = `<span class="dim">marcin@mbs:~$</span> ${type(cmd,t,1.2,20)}${t<2.6 && Math.floor(t*2)%2?'█':''}`;
+   const rows=[['BPMN','procesy'],['CMMN','sprawy (case)'],['DMN','decyzje / reguły']];
+   rows.forEach((r,i)=>{ const a=2.8+i*0.6; if(t>=a){ const k=ease(p(t,a,a+0.35));
+     out+=`\n<span style="opacity:${k};display:inline-block;transform:translateX(${(1-k)*-30}px)"><span class="tag">${r[0]}</span>${r[1]}</span>`; }});
+   $('s0pre').innerHTML=out;
+   caption('s0cap',t,[[0.4,'Flowable to nie jeden silnik, tylko trzy.'],[2.8,'Każdy odpowiada innemu standardowi OMG.'],[5,'Zobaczmy, kiedy sięgać po który.']]);
+ },
+ (t)=>{
+   enter($('s1t'),t,0.2,0.6);
+   enter($('pL'),t,0.7,0.6,40); enter($('pR'),t,1.0,0.6,40);
+   ['b0','b1','b2','b3'].forEach((id,i)=>enter($(id),t,1.4+i*0.45,0.4,20));
+   const path=$('bp'), L=path.getTotalLength(); path.style.strokeDasharray=L; path.style.strokeDashoffset=L*(1-ease(p(t,1.6,3.4)));
+   enter($('b4'),t,3.4,0.5,10);
+   enter($('c0'),t,3.9,0.5,10);
+   // CMMN tasks appear out of order
+   [['c2',4.3],['c1',4.7],['c4',5.1],['c3',5.5]].forEach(([id,a])=>enter($(id),t,a,0.4,20));
+   enter($('c5'),t,6.0,0.5,10);
+   caption('s1cap',t,[[0.4,'BPMN opisuje ścieżkę: kroki w znanej kolejności.'],[3.9,'CMMN opisuje sprawę: zadania pojawiają się, gdy są potrzebne.'],[6,'O kolejności decyduje człowiek, nie diagram.']]);
+ },
+ (t)=>{
+   enter($('s2t'),t,0.2,0.6);
+   enter($('tbl'),t,0.7,0.6,40);
+   const rows=[...$('tbl').rows];
+   rows.slice(1).forEach((r,i)=>{ enter(r,t,1.3+i*0.35,0.4,0); });
+   // scan rows, hit row 3
+   const scan=[[3.2,1],[3.8,2],[4.4,3]];
+   rows.forEach(r=>r.classList.remove('hit'));
+   let cur=0; for(const [a,i] of scan) if(t>=a) cur=i; if(cur) rows[cur].classList.add('hit');
+   caption('s2cap',t,[[0.4,'Reguły biznesowe nie muszą siedzieć w bramkach procesu.'],[3.2,'Tabela DMN: 25 000 zł, nowy klient…'],[4.9,'…weryfikacja ręczna. Zmiana reguły = zmiana tabeli, nie procesu.']]);
+ }];
+
+window.seek = (s,t)=>{ document.querySelectorAll('.stage').forEach((e,i)=>e.classList.toggle('on',i===s));
+  scenes[s](t); $('s'+s+'prog').style.width = (100*t/DUR[s])+'%';
+  // fade out last 0.4s
+  const st=$('s'+s); st.style.opacity = 1 - p(t, DUR[s]-0.4, DUR[s]); };
+window.DUR=DUR;
+</script>
+</body></html>
