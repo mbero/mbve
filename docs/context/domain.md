@@ -2,7 +2,7 @@
 title: Domain rules
 type: context
 status: draft
-updated: 2026-12-03
+updated: 2026-12-06
 sources:
   - src/main/java/io/github/mbero/mbve/domain/service/StoryboardService.java
   - src/main/java/io/github/mbero/mbve/domain/service/StoryboardValidator.java
@@ -22,7 +22,7 @@ tags: [domain]
 
 ## Video states
 
-`detected → script_ready`; side states `refused`, `failed`, `withdrawn`. Later phases add `approved`, `narrated`, `rendered`, `uploaded`, `published` (mbero/mbve#1, D9).
+`detected → script_ready`; side states `refused`, `failed`, `withdrawn`. `approved` exists as a name: a stored video renders only in that state. Later phases add the approval itself, `narrated`, `rendered`, `uploaded`, `published` (mbero/mbve#1, D9).
 
 ## Business rules
 
