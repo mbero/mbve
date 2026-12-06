@@ -14,3 +14,5 @@ profiles/
 .DS_Store
 # The password files of the compose secrets.
 secrets/
+# The renderer installs its dependency from the lock file.
+renderer/node_modules/

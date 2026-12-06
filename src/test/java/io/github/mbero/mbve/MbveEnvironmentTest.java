@@ -34,6 +34,20 @@ class MbveEnvironmentTest {
     }
 
     @Test
+    void theRendererSettingsHaveTheirDefaultsAndRefuseAWrongValue() {
+        Settings.Render render = MbveEnvironment.render(Map.of(), NO_FILES);
+        assertThat(render.rendererDirectory()).isEqualTo(Path.of("/opt/mbve/renderer"));
+        assertThat(render.budget()).isEqualTo(Duration.ofMinutes(15));
+        render = MbveEnvironment.render(Map.of("MBVE_RENDERER_DIR", "/srv/renderer", "MBVE_RENDER_BUDGET_MINUTES",
+                "40"), NO_FILES);
+        assertThat(render).isEqualTo(new Settings.Render(Path.of("/srv/renderer"), Duration.ofMinutes(40)));
+        assertThatThrownBy(() -> MbveEnvironment.render(Map.of("MBVE_RENDERER_DIR", "renderer"), NO_FILES))
+                .hasMessageContaining("MBVE_RENDERER_DIR must be an absolute path");
+        assertThatThrownBy(() -> MbveEnvironment.render(Map.of("MBVE_RENDER_BUDGET_MINUTES", "121"), NO_FILES))
+                .hasMessageContaining("MBVE_RENDER_BUDGET_MINUTES must be a whole number from 1 to 120");
+    }
+
+    @Test
     void theServerSettingsHaveTheirDefaultsAndNoTextFormShowsASecret() {
         Settings settings = MbveEnvironment.server(server(), NO_FILES);
         assertThat(settings.claude().model()).isEqualTo("claude-sonnet-5-5");

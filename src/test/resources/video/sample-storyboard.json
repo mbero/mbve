@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "lang": "en",
+  "title": "MCP server vs. traditional API",
+  "scenes": [
+    {
+      "type": "terminal",
+      "heading": "API pushes, MCP pulls",
+      "narration": "Two ways to give an AI model access to your data. A traditional API, and the Model Context Protocol.",
+      "lines": ["$ head -n 4 ai/mcp-vs-api.md", "---", "title: \"MCP Server vs. Traditional API\"", "tags: [AI, MCP, API, blog-ready, video-ready]"]
+    },
+    {
+      "type": "flow",
+      "heading": "Traditional API: push it all",
+      "narration": "With a traditional API, your app does all the work. It fetches logs, SQL rows and tickets, pastes them into the prompt, and ships one giant payload to the cloud.",
+      "steps": ["logs, SQL, Jira", "your app fetches and formats", "one giant prompt", "cloud LLM"]
+    },
+    {
+      "type": "tool-call",
+      "heading": "MCP: the model asks",
+      "narration": "MCP flips it. The model gets a menu of tools, decides what it needs, and calls the server. The server returns only the result.",
+      "tool": "search_files",
+      "request": "{\"query\": \"timeout\", \"path\": \"logs/\", \"limit\": 3}",
+      "response": "logs/app.log:120 ERROR 12:01 timeout\nlogs/app.log:121 WARN retry 1 of 3\nlogs/app.log:140 ERROR 12:02 timeout"
+    },
+    {
+      "type": "compare-table",
+      "heading": "A pipe vs a plugin system",
+      "narration": "Side by side, the difference is clear. Data flow, scalability, security and architecture all change.",
+      "columns": ["Aspect", "Traditional API", "MCP server"],
+      "rows": [["Data flow", "app pushes into prompt", "model asks for it"], ["Scalability", "custom code per source", "plug and play"], ["Security", "big batches just in case", "only needed snippets"], ["Architecture", "tightly coupled", "servers isolate resources"]]
+    },
+    {
+      "type": "quote",
+      "narration": "An API is a pipe for text you gathered. MCP is a plug-and-play plugin system. Zażółć gęślą jaźń.",
+      "text": "An API is a pipe for text you gathered. MCP is a plug-and-play plugin system.",
+      "source": "Knowledge Hub, ai/mcp-vs-api"
+    }
+  ]
+}

@@ -19,6 +19,10 @@ public record Settings(Claude claude, int maxNoteCharacters, Server server) {
         }
     }
 
+    /** The renderer of {@code mbve render}: the folder of {@code render.mjs} and the time budget of one render. */
+    public record Render(Path rendererDirectory, Duration budget) {
+    }
+
     /** The database, the broker and the files of the server mode. */
     public record Server(Database database, Broker broker, Path workspace, int keepFiles) {
     }

@@ -28,7 +28,8 @@ services:
     read_only: true
     tmpfs:
       - /tmp
-    mem_limit: 512m
+    # A render took 784 MiB at its peak (JVM, Node, Chromium and ffmpeg; measured 2026-12-06).
+    mem_limit: 1g
 
 networks:
   default:
