@@ -2,7 +2,7 @@
 title: Knowledge base index
 type: context
 status: current
-updated: 2026-12-03
+updated: 2026-12-06
 sources: []
 tags: [meta, index]
 ---
@@ -16,10 +16,10 @@ Open a document only when its title matches the question.
 
 | Document | Title | Type | Status | Updated |
 |---|---|---|---|---|
-| [`context/architecture.md`](context/architecture.md) | Architecture | context | draft | 2026-12-03 |
+| [`context/architecture.md`](context/architecture.md) | Architecture | context | draft | 2026-12-06 |
 | [`context/conventions.md`](context/conventions.md) | Development conventions | context | draft | 2026-12-02 |
 | [`context/domain.md`](context/domain.md) | Domain rules | context | draft | 2026-12-03 |
-| [`context/ecosystem.md`](context/ecosystem.md) | Ecosystem | context | draft | 2026-12-02 |
+| [`context/ecosystem.md`](context/ecosystem.md) | Ecosystem | context | draft | 2026-12-06 |
 | [`context/glossary.md`](context/glossary.md) | Glossary | context | draft | 2026-12-02 |
 | [`context/local-setup.md`](context/local-setup.md) | Local setup | context | draft | 2026-12-02 |
 | [`context/overview.md`](context/overview.md) | Project overview | context | draft | 2026-12-02 |
@@ -32,6 +32,7 @@ Open a document only when its title matches the question.
 | [`decisions/0006-anthropic-key-through-the-allow-list.md`](decisions/0006-anthropic-key-through-the-allow-list.md) | Pass the Anthropic API key only through the MBVE_ allow-list with a _FILE twin | decision | current | 2026-12-02 |
 | [`decisions/0007-copy-shared-code-from-mb2e.md`](decisions/0007-copy-shared-code-from-mb2e.md) | Copy the code that mbve shares with mb2e instead of a shared library | decision | current | 2026-12-02 |
 | [`decisions/0008-video-state-in-a-shared-postgresql-instance.md`](decisions/0008-video-state-in-a-shared-postgresql-instance.md) | Keep the video state in PostgreSQL, one instance shared with mb2e, one schema per service | decision | current | 2026-12-02 |
+| [`decisions/0009-run-in-a-container-on-the-mb2e-network.md`](decisions/0009-run-in-a-container-on-the-mb2e-network.md) | Run mbve in its own container on the Docker network of the mb2e compose | decision | current | 2026-12-06 |
 | [`knowledge/snapshot-intake.md`](knowledge/snapshot-intake.md) | How a snapshot of mb2e becomes stored storyboards, and how the CLI writes one | knowledge | current | 2026-12-03 |
 | [`qa/project-rules.md`](qa/project-rules.md) | Project exceptions to the global coding rules | lesson | current | 2026-12-02 |
 | [`qa/review-ignore.md`](qa/review-ignore.md) | Known false alarms of code review in this project | lesson | current | 2026-11-25 |

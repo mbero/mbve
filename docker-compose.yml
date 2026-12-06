@@ -1,0 +1,47 @@
+# mbve in server mode. PostgreSQL and the ActiveMQ Artemis broker run in the compose file of mb2e;
+# this service joins its network "mb2e". Start that compose first.
+# MB2E_SECRETS_DIR (in .env) names the secrets folder of the mb2e compose, so both read the same passwords.
+services:
+  mbve:
+    build: .
+    image: mbve:dev
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      MBVE_ANTHROPIC_API_KEY_FILE: /run/secrets/anthropic_api_key
+      MBVE_DB_URL: jdbc:postgresql://postgres:5432/apps
+      MBVE_DB_USER: mbve
+      MBVE_DB_PASSWORD_FILE: /run/secrets/mbve_db_password
+      MBVE_BROKER_URL: tcp://artemis:61616
+      MBVE_BROKER_USER: apps
+      MBVE_BROKER_PASSWORD_FILE: /run/secrets/broker_password
+    secrets:
+      - anthropic_api_key
+      - mbve_db_password
+      - broker_password
+    volumes:
+      - mbve-workspace:/var/lib/mbve
+    restart: unless-stopped
+    # Longer than one Claude call (MBVE_CLAUDE_TIMEOUT_SECONDS, default 120 s) that a run may need to finish.
+    stop_grace_period: 150s
+    read_only: true
+    tmpfs:
+      - /tmp
+    mem_limit: 512m
+
+networks:
+  default:
+    name: mb2e
+    external: true
+
+secrets:
+  anthropic_api_key:
+    file: ./secrets/anthropic_api_key
+  mbve_db_password:
+    file: ${MB2E_SECRETS_DIR:?set MB2E_SECRETS_DIR in .env to the secrets folder of the mb2e compose}/mbve_db_password
+  broker_password:
+    file: ${MB2E_SECRETS_DIR:?set MB2E_SECRETS_DIR in .env to the secrets folder of the mb2e compose}/broker_password
+
+volumes:
+  mbve-workspace:

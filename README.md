@@ -110,15 +110,22 @@ java -jar target/mbve.jar storyboard notes/ai/mcp.md --json   # prints {outcome,
 
 Exit codes: `0` a storyboard, `1` a failed call (try again), `2` a refused note, `64` a wrong command, `78` a missing or wrong setting.
 
-Run the service. It takes each snapshot of mb2e from the queue, writes the missing storyboards and stores them:
+Run the service. It takes each snapshot of mb2e from the queue, writes the missing storyboards and stores them. PostgreSQL and the Artemis broker run in the compose file of [mb2e](https://github.com/mbero/mb2e); start that one first. The mbve container joins its Docker network `mb2e` and reads the shared passwords from its secrets folder:
 
 ```bash
-cp .env.example .env      # then fill in the values
-set -a; . ./.env; set +a
-java -jar target/mbve.jar serve
+mkdir -p secrets && chmod 700 secrets
+printf '%s\n' "$YOUR_ANTHROPIC_KEY" > secrets/anthropic_api_key   # git-ignored
+echo "MB2E_SECRETS_DIR=/opt/mb2e/secrets" > .env                    # the secrets folder of the mb2e compose
+docker compose up -d --build
+docker compose logs -f mbve
+docker compose stop      # finishes the run in progress, at most 150 seconds
 ```
 
-The service has no web server yet. It logs one `step=` line per event on the logger `mbve.step`:
+The container has a 512 MB memory limit and exits with code 143 after `docker compose stop`, the normal code of a JVM that received SIGTERM. Other `MBVE_*` settings (for example `MBVE_CLAUDE_MODEL`) go into the same `.env`.
+
+Without containers, export the variables of `.env.example` and run `java -jar target/mbve.jar serve`.
+
+The service has no web server and no health check yet. It logs one `step=` line per event on the logger `mbve.step`:
 
 | Line | When |
 |---|---|

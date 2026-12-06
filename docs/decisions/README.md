@@ -2,7 +2,7 @@
 title: Architecture Decision Records
 type: context
 status: current
-updated: 2026-12-02
+updated: 2026-12-06
 sources: []
 tags: [meta, decisions]
 ---
@@ -56,6 +56,7 @@ question a new person asks six months later: *why is it built this way?*
 | [0006](0006-anthropic-key-through-the-allow-list.md) | Pass the Anthropic API key only through the MBVE_ allow-list with a _FILE twin | accepted | 2026-12-02 |
 | [0007](0007-copy-shared-code-from-mb2e.md) | Copy the code that mbve shares with mb2e instead of a shared library | accepted | 2026-12-02 |
 | [0008](0008-video-state-in-a-shared-postgresql-instance.md) | Keep the video state in PostgreSQL, one instance shared with mb2e, one schema per service | accepted | 2026-12-02 |
+| [0009](0009-run-in-a-container-on-the-mb2e-network.md) | Run mbve in its own container on the Docker network of the mb2e compose | accepted | 2026-12-06 |
 
 > Add a row for every new ADR. `bootstrap/check.sh` reports a file missing from
 > this table.

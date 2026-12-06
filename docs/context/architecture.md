@@ -2,7 +2,7 @@
 title: Architecture
 type: context
 status: draft
-updated: 2026-12-03
+updated: 2026-12-06
 sources:
   - src/main/java/io/github/mbero/mbve/domain/service/StoryboardService.java
   - src/main/java/io/github/mbero/mbve/domain/port/out/VideoStore.java
@@ -47,4 +47,4 @@ The layer rules of [`conventions.md`](conventions.md) apply. The domain never im
 
 ## Known debt
 
-- The service has no health endpoint and no container image yet; `GET /api/videos` comes with P5.
+- The service has no health endpoint, so the container has no health check; `GET /api/videos` comes with P5.

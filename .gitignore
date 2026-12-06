@@ -9,3 +9,5 @@ target/
 # Local Claude Code settings; the shared slash commands stay tracked
 .claude/*
 !.claude/commands/
+# The key and password files of the compose secrets.
+secrets/
