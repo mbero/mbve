@@ -10,6 +10,7 @@ Rules:
   - compare-table: columns (2 or 3, each at most 40 characters) and rows (1 to 8, one cell per column, each at most 80 characters).
   - quote: text (at most 300 characters) and an optional source (at most 100 characters): one key statement.
 - Every scene has a narration (at most 600 characters) and an optional heading (at most 80 characters).
+- A heading may name its key word or short phrase in highlight (at most 40 characters, copied exactly from the heading).
 - Length short: 1 to 4 scenes and at most 1200 narration characters in total, about one minute.
 - Length standard: 3 to 12 scenes and at most 6000 narration characters in total, about three to five minutes.
 - Write plain text only: no HTML, no Markdown, no code fences.

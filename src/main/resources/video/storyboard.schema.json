@@ -17,6 +17,7 @@
         "properties": {
           "type": {"type": "string", "enum": ["terminal", "flow", "tool-call", "compare-table", "quote"]},
           "heading": {"type": "string", "description": "Optional, at most 80 characters."},
+          "highlight": {"type": "string", "description": "Optional, one word or a short phrase copied exactly from the heading, at most 40 characters; the video draws it as a white box."},
           "narration": {"type": "string", "description": "What the voice says during the scene, at most 600 characters."},
           "lines": {"type": "array", "items": {"type": "string"}, "description": "terminal only: 1 to 12 lines, each at most 120 characters."},
           "steps": {"type": "array", "items": {"type": "string"}, "description": "flow only: 2 to 6 steps, each at most 60 characters."},

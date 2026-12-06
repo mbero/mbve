@@ -22,7 +22,7 @@ class PostgresVideoStoreTest {
     private static final Instant T0 = Instant.parse("2026-12-02T10:00:00Z");
     private static final Storyboard BOARD = new Storyboard(1, "en", "MCP", List.of(
             new Storyboard.Scene("compare-table", "Two ways", "Compare.", null, null, null, null, null,
-                    List.of("MCP", "API"), List.of(List.of("tools", "endpoints")), null, null),
+                    List.of("MCP", "API"), List.of(List.of("tools", "endpoints")), null, null).withHighlight("ways"),
             new Storyboard.Scene("quote", null, "Quote.", null, null, null, null, null, null, null, "Żażółć", null)));
 
     @TempDir
@@ -51,6 +51,7 @@ class PostgresVideoStoreTest {
         Video found = store.find("ai/mcp.md", 2).orElseThrow();
         assertThat(found).isEqualTo(ready);
         assertThat(found.storyboard().scenes().get(1).text()).isEqualTo("Żażółć");
+        assertThat(found.storyboard().scenes()).extracting(Storyboard.Scene::highlight).containsExactly("ways", null);
         assertThat(store.find("ai/mcp.md", 3)).isEmpty();
     }
 

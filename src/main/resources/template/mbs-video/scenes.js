@@ -279,13 +279,21 @@
 
   const built = [];
 
-  function chrome(root, crumb, heading) {
+  // The heading as text, with its highlighted part in a white box when the heading contains it.
+  function headingText(h, heading, highlight) {
+    const at = highlight ? heading.indexOf(highlight) : -1;
+    if (at < 0) { h.textContent = heading; return; }
+    h.append(heading.slice(0, at), el('span', 'hl', highlight), heading.slice(at + highlight.length));
+  }
+
+  function chrome(root, crumb, heading, highlight) {
     root.append(el('div', 'grid'), el('div', 'crumb', crumb));
     const logo = el('div', 'logo');
     logo.append(el('b', null, 'MBS.'), el('span', null, 'KNOWLEDGE HUB'));
     root.append(logo);
     if (!heading) return null;
-    const h = el('div', 'heading', heading);
+    const h = el('div', 'heading');
+    headingText(h, heading, highlight);
     h.style.fontSize = headingSize(heading) + 'px';
     root.append(h);
     return h;
@@ -302,7 +310,7 @@
       if (!type) throw new Error('unknown scene type: ' + scene.type);
       const root = el('div', 'scene');
       container.append(root);
-      const heading = chrome(root, options.crumb || '', scene.heading);
+      const heading = chrome(root, options.crumb || '', scene.heading, scene.highlight);
       const top = heading ? 330 : 240;
       const body = type(scene, root, top);
       const spoken = LEAD + (scene.narration || '').length / CPS + 1.0;
