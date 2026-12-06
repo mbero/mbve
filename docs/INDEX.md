@@ -36,6 +36,7 @@ Open a document only when its title matches the question.
 | [`decisions/0010-scene-template-with-its-own-fonts.md`](decisions/0010-scene-template-with-its-own-fonts.md) | Draw the scenes from one HTML template that ships its own fonts | decision | current | 2026-12-06 |
 | [`decisions/0011-scene-renderer-runs-an-external-node-program.md`](decisions/0011-scene-renderer-runs-an-external-node-program.md) | Render with an external Node program, run like a git command | decision | current | 2026-12-06 |
 | [`decisions/0012-image-carries-node-chromium-and-ffmpeg.md`](decisions/0012-image-carries-node-chromium-and-ffmpeg.md) | Ship Node, the Chromium headless shell and ffmpeg in the mbve image | decision | current | 2026-12-06 |
+| [`decisions/0013-heading-highlight-in-the-storyboard.md`](decisions/0013-heading-highlight-in-the-storyboard.md) | Add an optional highlighted part of the heading to the storyboard; keep flow steps linear | decision | current | 2026-12-06 |
 | [`knowledge/scene-rendering.md`](knowledge/scene-rendering.md) | How a storyboard becomes a silent video | knowledge | current | 2026-12-06 |
 | [`knowledge/snapshot-intake.md`](knowledge/snapshot-intake.md) | How a snapshot of mb2e becomes stored storyboards, and how the CLI writes one | knowledge | current | 2026-12-03 |
 | [`qa/project-rules.md`](qa/project-rules.md) | Project exceptions to the global coding rules | lesson | current | 2026-12-02 |

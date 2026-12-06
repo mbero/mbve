@@ -40,7 +40,7 @@ final class StoryboardValidator {
             "tool-call", Set.of("tool", "request", "response"),
             "compare-table", Set.of("columns", "rows"),
             "quote", Set.of("text", "source"));
-    private static final Set<String> COMMON_FIELDS = Set.of("type", "heading", "narration");
+    private static final Set<String> COMMON_FIELDS = Set.of("type", "heading", "highlight", "narration");
 
     private StoryboardValidator() {
     }
@@ -101,6 +101,15 @@ final class StoryboardValidator {
         onlyFields(scene, allowed, where);
         String heading = optionalText(scene, "heading", where, 80);
         String narration = text(scene, "narration", where, 1, 600);
+        String highlight = optionalText(scene, "highlight", where, 40);
+        if (highlight != null && (heading == null || !heading.contains(highlight))) {
+            throw new Invalid(where + ": highlight must be a part of the heading");
+        }
+        return body(scene, name, where, heading, narration).withHighlight(highlight);
+    }
+
+    private static Storyboard.Scene body(Map<?, ?> scene, String name, String where, String heading,
+            String narration) {
         return switch (name) {
             case "terminal" -> new Storyboard.Scene(name, heading, narration, texts(scene, "lines", where, 1, 12, 120),
                     null, null, null, null, null, null, null, null);

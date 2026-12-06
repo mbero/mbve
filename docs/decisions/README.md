@@ -60,6 +60,7 @@ question a new person asks six months later: *why is it built this way?*
 | [0010](0010-scene-template-with-its-own-fonts.md) | Draw the scenes from one HTML template that ships its own fonts | accepted | 2026-12-06 |
 | [0011](0011-scene-renderer-runs-an-external-node-program.md) | Render with an external Node program, run like a git command | accepted | 2026-12-06 |
 | [0012](0012-image-carries-node-chromium-and-ffmpeg.md) | Ship Node, the Chromium headless shell and ffmpeg in the mbve image | accepted | 2026-12-06 |
+| [0013](0013-heading-highlight-in-the-storyboard.md) | Add an optional highlighted part of the heading to the storyboard; keep flow steps linear | accepted | 2026-12-06 |
 
 > Add a row for every new ADR. `bootstrap/check.sh` reports a file missing from
 > this table.

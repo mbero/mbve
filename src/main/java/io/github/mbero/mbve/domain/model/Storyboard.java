@@ -18,10 +18,24 @@ public record Storyboard(int schemaVersion, String lang, String title, List<Scen
      * One scene; a field that its type does not use is null. {@code lines} belong to {@code terminal},
      * {@code steps} to {@code flow}, {@code tool}, {@code request} and {@code response} to {@code tool-call},
      * {@code columns} and {@code rows} to {@code compare-table}, {@code text} and {@code source} to {@code quote}.
+     * {@code highlight} is an optional part of the heading that the video draws as a white box.
      */
     public record Scene(String type, String heading, String narration, List<String> lines, List<String> steps,
             String tool, String request, String response, List<String> columns, List<List<String>> rows,
-            String text, String source) {
+            String text, String source, String highlight) {
+
+        /** A scene without a highlighted part of its heading. */
+        public Scene(String type, String heading, String narration, List<String> lines, List<String> steps,
+                String tool, String request, String response, List<String> columns, List<List<String>> rows,
+                String text, String source) {
+            this(type, heading, narration, lines, steps, tool, request, response, columns, rows, text, source, null);
+        }
+
+        /** The same scene with the given highlighted part of its heading. */
+        public Scene withHighlight(String part) {
+            return new Scene(type, heading, narration, lines, steps, tool, request, response, columns, rows, text,
+                    source, part);
+        }
     }
 
     public Storyboard {

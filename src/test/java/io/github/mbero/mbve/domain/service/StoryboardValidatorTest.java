@@ -35,6 +35,19 @@ class StoryboardValidatorTest {
     }
 
     @Test
+    void aHighlightMustBeAPartOfTheHeading() {
+        Storyboard storyboard = StoryboardValidator.validate(board(scene("quote", "text", "x", "heading",
+                "MCP: the model asks", "highlight", " asks ")), "", "short").storyboard();
+        assertThat(storyboard.scenes().getFirst().highlight()).isEqualTo("asks");
+        assertThat(problem(board(scene("quote", "text", "x", "heading", "MCP", "highlight", "API"))))
+                .isEqualTo("scene 1 (quote): highlight must be a part of the heading");
+        assertThat(problem(board(scene("quote", "text", "x", "highlight", "API"))))
+                .isEqualTo("scene 1 (quote): highlight must be a part of the heading");
+        assertThat(problem(board(scene("quote", "text", "x", "heading", "h".repeat(60), "highlight", "h".repeat(41)))))
+                .contains("highlight must have 1 to 40 characters");
+    }
+
+    @Test
     void everySceneTypeOfTheCatalogIsReadWithItsOwnFields() {
         Map<String, Object> tree = board(
                 scene("terminal", "heading", "  Shell  ", "lines", List.of("$ mcp list", "tools: 3")),

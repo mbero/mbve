@@ -6,18 +6,31 @@
     {
       "type": "terminal",
       "heading": "API pushes, MCP pulls",
+      "highlight": "pulls",
       "narration": "Two ways to give an AI model access to your data. A traditional API, and the Model Context Protocol.",
-      "lines": ["$ head -n 4 ai/mcp-vs-api.md", "---", "title: \"MCP Server vs. Traditional API\"", "tags: [AI, MCP, API, blog-ready, video-ready]"]
+      "lines": [
+        "$ head -n 4 ai/mcp-vs-api.md",
+        "---",
+        "title: \"MCP Server vs. Traditional API\"",
+        "tags: [AI, MCP, API, blog-ready, video-ready]"
+      ]
     },
     {
       "type": "flow",
       "heading": "Traditional API: push it all",
+      "highlight": "push",
       "narration": "With a traditional API, your app does all the work. It fetches logs, SQL rows and tickets, pastes them into the prompt, and ships one giant payload to the cloud.",
-      "steps": ["logs, SQL, Jira", "your app fetches and formats", "one giant prompt", "cloud LLM"]
+      "steps": [
+        "logs, SQL, Jira",
+        "your app fetches and formats",
+        "one giant prompt",
+        "cloud LLM"
+      ]
     },
     {
       "type": "tool-call",
       "heading": "MCP: the model asks",
+      "highlight": "asks",
       "narration": "MCP flips it. The model gets a menu of tools, decides what it needs, and calls the server. The server returns only the result.",
       "tool": "search_files",
       "request": "{\"query\": \"timeout\", \"path\": \"logs/\", \"limit\": 3}",
@@ -26,9 +39,35 @@
     {
       "type": "compare-table",
       "heading": "A pipe vs a plugin system",
+      "highlight": "plugin system",
       "narration": "Side by side, the difference is clear. Data flow, scalability, security and architecture all change.",
-      "columns": ["Aspect", "Traditional API", "MCP server"],
-      "rows": [["Data flow", "app pushes into prompt", "model asks for it"], ["Scalability", "custom code per source", "plug and play"], ["Security", "big batches just in case", "only needed snippets"], ["Architecture", "tightly coupled", "servers isolate resources"]]
+      "columns": [
+        "Aspect",
+        "Traditional API",
+        "MCP server"
+      ],
+      "rows": [
+        [
+          "Data flow",
+          "app pushes into prompt",
+          "model asks for it"
+        ],
+        [
+          "Scalability",
+          "custom code per source",
+          "plug and play"
+        ],
+        [
+          "Security",
+          "big batches just in case",
+          "only needed snippets"
+        ],
+        [
+          "Architecture",
+          "tightly coupled",
+          "servers isolate resources"
+        ]
+      ]
     },
     {
       "type": "quote",

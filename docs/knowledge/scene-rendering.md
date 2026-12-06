@@ -29,6 +29,10 @@ flowchart LR
 4. `render.mjs` loads the template, waits for both brand fonts, and draws each frame with `window.seek(scene, t)`. It stops when a font does not load.
 5. ffmpeg encodes each scene; the scenes are joined without re-encoding.
 
+## Headings
+
+A scene heading may carry `highlight`, a part of the heading copied exactly; the template draws it as a white box with black text (ADR 0013).
+
 ## Scene lengths
 
 Until the narration audio exists (P4), a scene lasts `0.4 s + narration characters / 15 + 1 s`, at least as long as its own animation and at most 60 s. The captions are the narration, one sentence at a time; a sentence longer than 110 characters is cut at a space.
